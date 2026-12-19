@@ -112,6 +112,10 @@ function confirmCreation(){
   const name = cr.name || generateRiderName(cr.country);
   const rider = newRider(name, cr.country, cr.style);
   rider.signatureRaceId = cr.signatureRaceId || null;
+  /* Mode défi / défi de la semaine : l'équipe de départ tirée au sort et affichée au
+     joueur doit être celle qu'il rejoint réellement (newRider() choisit sinon l'équipe
+     de départ habituelle, selon le style et les déblocages). */
+  if(cr.challengeTeamId && TEAMS.some(t=>t.id===cr.challengeTeamId)) rider.teamId = cr.challengeTeamId;
   rider.role = computeOfferedRole(rider, currentTeam(rider)).id;
   const rivals = generateRivals(rider);
   const rivalRecords = {};

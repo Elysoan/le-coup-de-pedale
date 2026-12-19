@@ -229,7 +229,9 @@ function renderSeasonRecap(){
      se déclencherait jamais — on le place donc juste sous elle, pour qu'il reste un vrai
      déclencheur (plus précoce que le plafond de saisons) pour les coureurs partis le plus tard. */
   const forcedByAge = r.age >= 33;
-  const forcedBySeasons = seasonsPlayed >= 15;
+  /* Défi de la semaine : carrière express, arrêt imposé après WEEKLY_SEASONS saisons. */
+  const _isWeekly = !!(window._creation && window._creation.weekly);
+  const forcedBySeasons = seasonsPlayed >= (_isWeekly ? WEEKLY_SEASONS : 15);
   const forcedRetire = forcedByAge || forcedBySeasons;
   const canRetire = r.age >= 30;
   const contractOver = r.contractYearsLeft <= 0;

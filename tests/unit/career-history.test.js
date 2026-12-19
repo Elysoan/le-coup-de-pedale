@@ -11,10 +11,12 @@ const ctx = createSandbox([
   'lib/race-data.js', // RACES_DATA()
   'data/legacy-title-fr.js',
   'lib/career-legacy.js', // legacyTitleKey, careerScore
+  'lib/challenges.js', // challengeObjCheck
   'lib/career-history.js',
 ], {
   CAREER_HISTORY: [], // état module normalement déclaré dans index.html
   window: {_creation: {}}, // window._creation, lu par recordCareer
+  challengeObjLabelFor: (id) => 'label:' + id, // défini dans screens/challenge-mode.js
 });
 
 function makeRider(overrides){
@@ -45,6 +47,29 @@ describe('recordCareer', () => {
     const rider = makeRider({worldRank: 300, peakWorldRank: 12});
     ctx.recordCareer(rider);
     assert.equal(ctx.CAREER_HISTORY[0].bestRank, 12);
+  });
+});
+
+describe('recordCareer — mode défi après rechargement', () => {
+  test("évalue l'objectif d'un défi dont l'état a fait un aller-retour JSON (sauvegarde/reprise)", () => {
+    ctx.CAREER_HISTORY = [];
+    /* Avant correction, l'objectif portait une fonction check() perdue à la sérialisation :
+       un défi repris après rechargement était toujours compté comme échoué. */
+    const saved = JSON.parse(JSON.stringify({challengeMode: true, challengeObj: {id: 'win_5races', label: 'x'}}));
+    ctx.window._creation = saved;
+    const wins = Array.from({length: 5}, () => ({tier: 'victoire', raceId: 'tdf'}));
+    ctx.recordCareer(makeRider({palmares: wins}));
+    assert.equal(ctx.CAREER_HISTORY[0].challengeResult, 'success');
+    assert.equal(ctx.CAREER_HISTORY[0].challengeObjLabel, 'label:win_5races');
+    ctx.window._creation = {};
+  });
+  test("enregistre la semaine d'une carrière du défi de la semaine", () => {
+    ctx.CAREER_HISTORY = [];
+    ctx.window._creation = {challengeMode: true, challengeObj: {id: 'stage_win'}, weekly: {weekId: '2026-W51'}};
+    ctx.recordCareer(makeRider({stageWins: 0}));
+    assert.equal(ctx.CAREER_HISTORY[0].weeklyWeekId, '2026-W51');
+    assert.equal(ctx.CAREER_HISTORY[0].challengeResult, 'fail');
+    ctx.window._creation = {};
   });
 });
 

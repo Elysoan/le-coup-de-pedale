@@ -16,6 +16,11 @@ function challengeObjLabelFor(id){
     case 'win_classique': return tf('challengeObjWinType',"Remporte une course de type : ")+"Classique";
     case 'win_5races': return tf('challengeObjWin5Races','Remporte au moins 5 courses');
     case 'survive_8': return tf('challengeObjSeasonsCount','Tiens au moins ')+8+tf('challengeObjSeasonsSuffix',' saisons');
+    case 'win_3races': return tf('challengeObjWin3Races','Remporte au moins 3 courses');
+    case 'win_semitour': return tf('challengeObjWinSemitour',"Remporte une course par étapes");
+    case 'stage_win': return tf('challengeObjStageWin',"Remporte une étape");
+    case 'top100_peak': return tf('challengeObjTop100Peak','Atteins le top 100 mondial');
+    case 'podium_monument': return tf('challengeObjPodiumMonument','Monte sur le podium d\'un Monument');
     default: return '';
   }
 }
@@ -27,23 +32,10 @@ function generateChallenge(){
   const contTeams = TEAMS.filter(t=>t.tier==='Continentale');
   const team = contTeams[Math.floor(Math.random()*contTeams.length)];
 
-  // Objectifs possibles
-  const objectives = [
-    {id:'win_grandtour',
-      check:(r)=>r.palmares.some(p=>p.tier==='victoire' && RACE_DEFS().find(rd=>rd.id===p.raceId)?.type==='grandtour')},
-    {id:'win_monument',
-      check:(r)=>r.palmares.some(p=>p.tier==='victoire' && RACE_DEFS().find(rd=>rd.id===p.raceId)?.type==='monument')},
-    {id:'top10_world',
-      check:(r)=>(r.worldRank||999)<=10},
-    {id:'top50_world',
-      check:(r)=>(r.worldRank||999)<=50},
-    {id:'win_classique',
-      check:(r)=>r.palmares.some(p=>p.tier==='victoire' && RACE_DEFS().find(rd=>rd.id===p.raceId)?.type==='classique')},
-    {id:'win_5races',
-      check:(r)=>r.palmares.filter(p=>p.tier==='victoire').length>=5},
-    {id:'survive_8',
-      check:(r)=>r.season-1>=8},
-  ].map(o=>Object.assign(o, {get label(){ return challengeObjLabelFor(o.id); }}));
+  /* Objectifs possibles : seul l'id est stocké, l'évaluation passe par challengeObjCheck()
+     (lib/challenges.js) pour survivre à la sauvegarde JSON de la carrière. */
+  const objectives = ['win_grandtour','win_monument','top10_world','top50_world','win_classique','win_5races','survive_8']
+    .map(id=>({id, get label(){ return challengeObjLabelFor(id); }}));
   const obj = objectives[Math.floor(Math.random()*objectives.length)];
 
   return {style, country, team, obj};
@@ -106,7 +98,7 @@ function renderChallengeSlotPicker(){
         <span style="color:var(--red);font-weight:700;">⚠️ ${tf('overwrite','Écraser')}</span>
       </div>`;
     }).join('')}
-    <button class="btn ghost" onclick="renderChallenge()">${tf('back','← Retour')}</button>
+    <button class="btn ghost" onclick="${ch.weekly?'renderWeeklyChallenge()':'renderChallenge()'}">${tf('back','← Retour')}</button>
   `);
 }
 
@@ -128,14 +120,23 @@ function _launchChallengeInSlot(slotIdx){
   const ch = window._pendingChallenge;
   if(!ch) return renderMainMenu();
   CURRENT_SLOT = slotIdx;
-  const riderName = generateRiderName(ch.country.code);
-  window._creation = {
-    name: riderName,
-    country: ch.country.code,
-    style: ch.style.id,
-    challengeMode: true,
-    challengeObj: ch.obj,
-    challengeTeamId: ch.team.id,
+  const weekly = ch.weekly ? Object.assign({}, ch.weekly) : null;
+  if(weekly) markWeeklyAttemptStarted(weekly);
+  const launch = () => {
+    window._creation = {
+      name: generateRiderName(ch.country.code),
+      country: ch.country.code,
+      style: ch.style.id,
+      challengeMode: true,
+      challengeObj: {id: ch.obj.id},
+      challengeTeamId: ch.team.id,
+      weekly,
+    };
+    confirmCreation();
   };
-  confirmCreation();
+  /* Défi de la semaine : création déterministe (même nom, âge, rivaux, coéquipier et
+     première saison pour tous les joueurs de la semaine). */
+  if(weekly) withSeededRandom(weekly.seed, launch);
+  else launch();
+  window._pendingChallenge = null;
 }

@@ -56,7 +56,9 @@ function startServer(){
       'renderHallOfFame','renderTrophiesScreen','renderCareerComparator','renderChallenge',
       'renderSeasonHistory','openShareCard','renderCareerJournal','downloadShareCard','nativeShareCard',
       'setLang','setFontSize','toggleHighContrast','toggleReduceMotion','confirmDeleteSlot','resetGame',
-      'toggleCalMonth','toggleHelp'];
+      'toggleCalMonth','toggleHelp',
+      'renderWeeklyChallenge','startWeeklyChallenge','renderWeeklyLeaderboard','publishWeeklyScore',
+      'renderBackupScreen','exportSave','dismissWhatsNew'];
 
     const COUNTRY_CODES = (typeof COUNTRIES !== 'undefined') ? COUNTRIES.map(c=>c.code) : ['FR'];
 
@@ -93,6 +95,15 @@ function startServer(){
           });
         }
         if (!(r.worldRank >= 1)) violations.push({career: careerIdx, screen: screenKey(), issue: 'worldRank invalid: '+r.worldRank});
+        /* Une course ne se court qu'une fois par saison : un doublon (saison, course) dans
+           le palmarès signale une saison relancée depuis le début (calendrier reconfirmé
+           en pleine saison via un retour de navigation). */
+        const seen = new Set();
+        for (const p of (r.palmares||[])) {
+          const k = p.season + ':' + p.raceId;
+          if (seen.has(k)) { violations.push({career: careerIdx, screen: screenKey(), issue: 'race run twice in a season: '+k}); break; }
+          seen.add(k);
+        }
       }
     }
 
@@ -107,8 +118,20 @@ function startServer(){
     resetGame();
 
     for (let c = 0; c < numCareers && totalSteps < MAX_TOTAL_STEPS; c++){
+      /* Une carrière sur 4 joue le défi de la semaine (carrière express, création
+         déterministe, équipe imposée) plutôt qu'une création libre. */
+      const isWeekly = (c % 4 === 3) && typeof startWeeklyChallenge === 'function';
+      if (isWeekly){
+        try {
+          SLOTS[0] = null; SLOTS[1] = null; SLOTS[2] = null;
+          startWeeklyChallenge();
+          if (!(window._creation && window._creation.weekly)) errors.push({career:c, phase:'weekly', message:'weekly creation missing'});
+          const setup = currentWeeklySetup();
+          if (!STATE || STATE.rider.teamId !== setup.teamId) errors.push({career:c, phase:'weekly', message:'weekly team not applied'});
+        } catch(e){ errors.push({career:c, phase:'startWeeklyChallenge', message:String(e && e.message || e)}); }
+      }
       // Randomise la nationalité tout de suite, avant le choix du style.
-      try {
+      if (!isWeekly) try {
         const code = COUNTRY_CODES[Math.floor(Math.random()*COUNTRY_CODES.length)];
         if (typeof updateCountry === 'function') updateCountry(code);
       } catch(e){ errors.push({career:c, phase:'updateCountry', message:String(e && e.message || e)}); }
@@ -145,11 +168,21 @@ function startServer(){
         }
         steps++;
         totalSteps++;
+        /* Rendre la main au navigateur de temps en temps, comme entre deux clics d'un vrai
+           joueur. Sans cela, les chargements d'images (assets/, désormais des fichiers et
+           non plus des images base64) déclenchés par chaque écran s'empilent sans jamais
+           aboutir pendant des milliers de clics synchrones, jusqu'à saturer la mémoire du
+           navigateur — un artefact du bot, pas un comportement du jeu. */
+        if (steps % 25 === 0) await new Promise(r => setTimeout(r, 0));
       }
 
       checkInvariants(c, violations);
 
-      const summary = { index: c, steps, crashed, stuck };
+      const summary = { index: c, steps, crashed, stuck, weekly: isWeekly };
+      if (isWeekly && STATE && STATE.rider && STATE.rider.retired && STATE.rider.retireReason === 'age'
+          && STATE.rider.season - 1 !== WEEKLY_SEASONS){
+        violations.push({career: c, screen: screenKey(), issue: 'weekly career ended after '+(STATE.rider.season-1)+' seasons (expected '+WEEKLY_SEASONS+')'});
+      }
       if (STATE && STATE.rider){
         const r = STATE.rider;
         summary.style = r.styleId;

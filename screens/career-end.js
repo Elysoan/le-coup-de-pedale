@@ -9,6 +9,7 @@ function goCareerEnd(reason){
   }
   checkCareerAchievements(STATE.rider);
   recordCareer(STATE.rider);
+  finishWeeklyAttempt(STATE.rider);
   checkSessionAchievements(STATE.rider);
   renderCareerEnd();
 }
@@ -25,18 +26,19 @@ function renderCareerEnd(){
   // Badge défi
   const cr = window._creation || {};
   let challengeBadgeHTML = '';
-  if(cr.challengeMode && cr.challengeObj){
-    const success = (() => { try { return cr.challengeObj.check(r); } catch(e){ return false; } })();
+  if(cr.challengeMode && cr.challengeObj && !cr.weekly){
+    const success = challengeObjCheck(cr.challengeObj.id, r);
     const color = success ? 'var(--green-dark,#1a7a3c)' : 'var(--red,#c0392b)';
     const icon = success ? tf('challengeAchieved','✅ Défi relevé !') : tf('challengeFailed','❌ Défi échoué');
     challengeBadgeHTML = `<div class="card" style="border:2px solid ${color};background:${success?'var(--green-light)':'var(--red-light)'};text-align:center;">
       <p style="font-size:1.2rem;font-weight:800;color:${color};margin:0;">${icon}</p>
-      <p class="small" style="margin:4px 0 0;">🎯 ${cr.challengeObj.label}</p>
+      <p class="small" style="margin:4px 0 0;">🎯 ${challengeObjLabelFor(cr.challengeObj.id)}</p>
     </div>`;
   }
   setHTML(`
     ${heroHTML('🎬 '+tf('careerEnd','Fin de carrière'))}
     ${challengeBadgeHTML}
+    ${weeklyCareerEndCardHTML()}
     ${trophyBannerHTML()}
     ${injuryNote ? `<div class="card" style="border:1.5px solid var(--red);background:var(--red-light);"><p><strong>⛑️ ${injuryNote}</strong></p></div>` : ''}
     <div class="card center">
@@ -67,12 +69,13 @@ function renderCareerEnd(){
         ${rivalsCardHTML()}
         <h3 style="margin-top:16px;">🏆 ${tf('top5Careers','Top 5 des carrières de la partie')}</h3>
         ${top.map((c,i)=>`<div class="race-item"><div><strong>#${i+1} ${c.name}</strong><p class="small" style="margin:2px 0 0;">${legacyTitleText(c.title)}</p></div><span class="pill">${c.wins} 🏆</span></div>`).join('')}
-        ${leaderboardCardHTML()}
+        ${cr.weekly ? '' : leaderboardCardHTML()}
       </div>
     </div>
     <button class="btn" onclick="openShareCard()">${tf('shareCareer','📤 Partager ma carrière')}</button>
     <button class="btn ghost" onclick="NAV_RETURN_TO='careerend';renderCareerJournal()">${tf('careerJournal','📖 Journal de carrière')}</button>
     <button class="btn ghost" onclick="confirmResetGame()">${tf('startNewCareer','Commencer une nouvelle carrière')}</button>
+    <button class="btn ghost" onclick="renderWeeklyChallenge()" style="border-color:var(--orange);color:var(--orange-dark);">🗓️ ${tf('weeklyTitle','Défi de la semaine')}</button>
     <button class="btn ghost" onclick="renderChallenge()" style="border-color:var(--orange);color:var(--orange-dark);">🎯 ${tf('challengeMode','Mode défi')}</button>
     <button class="btn ghost" onclick="NAV_RETURN_TO='careerend';renderTrophiesScreen()">🏆 ${tf('viewMyTrophies','Voir mes trophées')} (${UNLOCKED.size}/${ACHIEVEMENTS.length})</button>
   `);

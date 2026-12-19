@@ -30,6 +30,14 @@ function renderTutorialScreen(){
       <p>${tf('challengeTutoDesc',"Une fois ta première carrière terminée, débloque le mode défi : nationalité, style, équipe de départ et objectif sont tirés au sort pour toi — un vrai test de polyvalence, avec un succès ou un échec évalué à la fin de la carrière.")}</p>
     </div>
     <div class="card">
+      <h3>🗓️ ${tf('weeklyTutoTitle','Le défi de la semaine')}</h3>
+      <p>${tf('weeklyTutoDesc',"Chaque lundi, un nouveau coureur est tiré au sort, le même pour tous les joueurs : style, nationalité, équipe de départ, objectif, et même nom, âge et rivaux. Une carrière express de 5 saisons, scorée comme une carrière normale (+50 pts si l'objectif est rempli). Ta première tentative de la semaine compte pour le classement hebdomadaire ; les suivantes servent d'entraînement.")}</p>
+    </div>
+    <div class="card">
+      <h3>💾 ${tf('backupTutoTitle','La sauvegarde')}</h3>
+      <p>${tf('backupTutoDesc',"Ta progression est enregistrée dans ton navigateur, qui peut l'effacer (nettoyage, Safari après plusieurs jours sans visite). Depuis le menu principal, « 💾 Sauvegarde » te permet de l'exporter dans un fichier et de la restaurer, y compris sur un autre appareil.")}</p>
+    </div>
+    <div class="card">
       <h3>🔓 ${tf('unlocksTutoTitle','Le déblocage entre carrières')}</h3>
       <p>${tf('unlocksTutoDesc',"Ta progression ne s'arrête jamais à la fin d'une carrière. Les styles et nationalités déjà joués sont marqués ✓ à la création. L'équipe de départ s'améliore avec le cumul de victoires de toutes tes carrières (25 victoires : équipe ProTeam, 60 victoires : équipe WorldTour). Et des titres de légende exclusifs récompensent les joueurs qui possèdent déjà des trophées rares issus de carrières précédentes.")}</p>
     </div>
