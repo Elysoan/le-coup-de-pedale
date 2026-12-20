@@ -1,0 +1,89 @@
+name: Déploiement du worker (classements)
+
+# Redéploie l'API des classements (worker/ → Cloudflare Workers + D1) :
+# - automatiquement à chaque modification de worker/ arrivée sur main ;
+# - à la demande (onglet Actions → « Run workflow », ou via l'API GitHub).
+#
+# Prérequis, une seule fois, dans Settings → Secrets and variables → Actions :
+#   CLOUDFLARE_API_TOKEN  : jeton Cloudflare avec les droits
+#                           « Workers Scripts : Edit » et « D1 : Edit »
+#   CLOUDFLARE_ACCOUNT_ID : identifiant du compte Cloudflare
+# Le jeton ne quitte jamais GitHub : il n'est ni affiché dans les journaux ni
+# écrit dans le dépôt.
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/deploy-worker.yml']
+  workflow_dispatch:
+
+# Jamais deux déploiements en même temps ; le plus récent attend la fin du précédent.
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DB_NAME: coupdepedale
+      WRANGLER: npx --yes wrangler@4
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Vérifier les secrets Cloudflare
+        working-directory: .
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Secrets CLOUDFLARE_API_TOKEN et/ou CLOUDFLARE_ACCOUNT_ID absents (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # wrangler.toml du dépôt ne contient pas l'identifiant réel de la base D1
+      # (valeur de remplacement) : on le retrouve par son nom dans le compte.
+      - name: Renseigner l'identifiant de la base D1
+        run: |
+          DB_ID=$($WRANGLER d1 list --json | node -e '
+            let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
+              const db = JSON.parse(s.slice(s.indexOf("["))).find(d => d.name === process.env.DB_NAME);
+              if (!db) { console.error("Base D1 \"" + process.env.DB_NAME + "\" introuvable dans ce compte."); process.exit(1); }
+              process.stdout.write(db.uuid || db.database_id || db.id);
+            });')
+          sed -i "s/^database_id = .*/database_id = \"$DB_ID\"/" wrangler.toml
+          grep -q "database_id = \"$DB_ID\"" wrangler.toml
+          echo "Base D1 trouvée."
+
+      # Le schéma n'utilise que CREATE ... IF NOT EXISTS : le rejouer est sans risque
+      # et crée les tables ajoutées depuis le dernier déploiement.
+      - name: Mettre à jour le schéma de la base
+        run: $WRANGLER d1 execute "$DB_NAME" --remote --file=./schema.sql --yes
+
+      - name: Déployer le worker
+        run: $WRANGLER deploy
+
+      - name: Vérifier que l'API répond
+        working-directory: .
+        run: |
+          API_URL=$(grep -oP "const LEADERBOARD_API_URL = '\K[^']+" index.html)
+          for path in "/leaderboard?limit=1" "/weekly/leaderboard?limit=1"; do
+            for attempt in 1 2 3 4 5; do
+              code=$(curl -s -o /tmp/body.json -w "%{http_code}" "$API_URL$path" || true)
+              [ "$code" = "200" ] && break
+              sleep 5
+            done
+            echo "$path → HTTP $code"
+            [ "$code" = "200" ] || { echo "::error::$path ne répond pas (HTTP $code)"; cat /tmp/body.json || true; exit 1; }
+            node -e 'JSON.parse(require("fs").readFileSync("/tmp/body.json","utf8"))'
+          done
