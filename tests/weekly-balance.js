@@ -56,7 +56,7 @@ function startServer(){
       'setLang','setFontSize','toggleHighContrast','toggleReduceMotion','confirmDeleteSlot','resetGame',
       'toggleCalMonth','toggleHelp','startChallenge','startWeeklyChallenge',
       'renderWeeklyChallenge','renderWeeklyLeaderboard','publishWeeklyScore',
-      'renderBackupScreen','exportSave','dismissWhatsNew'];
+      'renderBackupScreen','exportSave','dismissWhatsNew','renderChangelog'];
     const ALL_IDS = ['win_3races','win_classique','win_semitour','win_2semitours','stage_win','top100_peak','podium_monument'];
     const cont = TEAMS.filter(t => t.tier === 'Continentale');
     const rnd = arr => arr[Math.floor(Math.random() * arr.length)];

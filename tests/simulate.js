@@ -58,7 +58,7 @@ function startServer(){
       'setLang','setFontSize','toggleHighContrast','toggleReduceMotion','confirmDeleteSlot','resetGame',
       'toggleCalMonth','toggleHelp',
       'renderWeeklyChallenge','startWeeklyChallenge','renderWeeklyLeaderboard','publishWeeklyScore',
-      'renderBackupScreen','exportSave','dismissWhatsNew'];
+      'renderBackupScreen','exportSave','dismissWhatsNew','renderChangelog'];
 
     const COUNTRY_CODES = (typeof COUNTRIES !== 'undefined') ? COUNTRIES.map(c=>c.code) : ['FR'];
 
