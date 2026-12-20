@@ -23,17 +23,15 @@ function renderMainMenu(){
         </div>
       </div>`;
     }
-    return `<div class="race-item" style="align-items:center;cursor:pointer;" onclick="selectSlot(${i})">
-      <div style="display:flex;gap:12px;align-items:center;">
-        <div class="avatar" style="background:var(--surface-alt);"></div>
-        <div><strong>${tf('slot','Emplacement')} ${i+1} — ${tf('empty','vide')}</strong><p class="small" style="margin:2px 0 0;">${tf('noCareer','Aucune carrière en cours.')}</p></div>
-      </div>
-      <span style="color:var(--hero);font-weight:800;font-size:0.9rem;">${tf('newCareer','🆕 Nouvelle carrière')}</span>
-    </div>`;
+    return '';
   };
   const best = topCareers(1)[0];
   const hasAnyCareer = SLOTS.some(s=>s && s.state && s.state.rider);
   const hasProgress = SESSION.careersCompleted > 0 || UNLOCKED.size > 0 || SESSION.countriesPlayed.size > 0;
+  // Audit design : on ne montre plus 3 cartes « Emplacement vide » à un nouveau joueur.
+  // Seules les carrières existantes ont une carte ; les places libres tiennent en une ligne.
+  const occupiedSlots = [0,1,2].filter(i=>SLOTS[i] && SLOTS[i].state && SLOTS[i].state.rider);
+  const freeSlots = 3 - occupiedSlots.length;
   const firstEmptySlot = [0,1,2].find(i=>!(SLOTS[i] && SLOTS[i].state && SLOTS[i].state.rider));
   const saveFailedHTML = SAVE_FAILED ? `<div class="card" style="border:1.5px solid var(--red);background:var(--red-light);">
     <p style="margin:0;"><strong>⚠️ ${tf('saveFailedTitle','Sauvegarde impossible')}</strong> ${tf('saveFailedDesc',"Ton navigateur a refusé la dernière sauvegarde (stockage plein ou bloqué) — ta progression la plus récente n'a peut-être pas été enregistrée.")}</p>
@@ -66,8 +64,9 @@ function renderMainMenu(){
     ` : ''}
     <button class="btn ghost" onclick="renderWeeklyChallenge()" style="border-color:var(--orange);color:var(--orange-dark);">🗓️ ${tf('weeklyTitle','Défi de la semaine')}</button>
     ${SESSION.careersCompleted > 0 ? `<button class="btn ghost" onclick="renderChallenge()" style="border-color:var(--orange);color:var(--orange-dark);">🎯 ${tf('challengeMode','Mode défi')}</button>` : ''}
-    <h3>💾 ${tf('yourSlots','Tes 3 emplacements de carrière')}</h3>
-    ${[0,1,2].map(slotCardHTML).join('')}
+    ${hasAnyCareer ? `<h3>💾 ${tf('yourSlots','Tes 3 emplacements de carrière')}</h3>
+    ${occupiedSlots.map(slotCardHTML).join('')}
+    ${freeSlots > 0 ? `<p class="small" style="margin:2px 0 12px;text-align:center;">${freeSlots>1 ? tf('freeSlotsP','{n} emplacements libres').replace('{n}',freeSlots) : tf('freeSlot1','1 emplacement libre')}</p>` : ''}` : ''}
     <h3 style="margin-top:14px;">🔎 ${tf('explore','Explorer')}</h3>
         <div class="grid2">
       <button class="btn ghost" onclick="renderHallOfFame()">${tf('hallOfFame','🏆 Palmarès des légendes')}</button>

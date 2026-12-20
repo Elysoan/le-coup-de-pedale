@@ -173,14 +173,12 @@ p{line-height:1.5;color:var(--text-soft);margin:6px 0;font-weight:600;font-size:
   position:relative;
   overflow:hidden;
 }
-.card::after{
-  content:'';
-  position:absolute; right:8px; bottom:6px;
-  width:34px; height:17px;
-  background-image:var(--bike-corner-img);
-  background-repeat:no-repeat; background-size:contain;
-  opacity:0.35; pointer-events:none;
-}
+/* (Ancien petit vélo décoratif dans le coin de chaque carte retiré : répété sur toutes les
+   cartes, il chargeait l'écran et chevauchait parfois un bouton.) */
+/* Titre d'écran focalisé par setHTML() (tabindex=-1) pour l'annoncer aux lecteurs
+   d'écran : ce n'est pas un élément interactif, il n'a pas besoin du cadre de focus,
+   qui s'affichait comme un rectangle noir autour du titre à l'ouverture du jeu. */
+[tabindex="-1"]:focus{outline:none;}
 
 .btn{
   display:block;
@@ -293,7 +291,7 @@ select{
 }
 .splash-screen{
   min-height:calc(80vh + 22px); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:3vh;
-  animation:splashFade 2.2s ease forwards;
+  animation:splashFade 1.5s ease forwards;
   margin:-22px -16px 0; width:calc(100% + 32px);
   background-size:cover; background-position:center top; background-repeat:no-repeat;
 }

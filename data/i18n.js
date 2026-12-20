@@ -475,6 +475,7 @@ const I18N = {
     wn1:'<strong>Weekly challenge</strong>: the same rider for everyone, 5 seasons, and a leaderboard reset every Monday.',
     wn2:'<strong>Backup</strong>: export your progress to a file and restore it on any device.',
     wn3:'<strong>Offline</strong>: once loaded, the game works without a connection and starts faster.',
+    splashSkip:'Start', freeSlotsP:'{n} free slots', freeSlot1:'1 free slot', mainMenuShort:'🏠 Menu', raceAlmanacShort:'📖 Almanac', settingsShort:'⚙️ Settings',
     changelogTitle:"What's new", changelogAll:'All updates', changelogDesc:'The latest updates to Le Coup de Pédale.',
     cl2Title:'Game rebalance', cl1Title:'Weekly challenge, backup and offline play',
     cl2Weekly:'<strong>Weekly challenge</strong>: the objective now matches the rider\'s style, and objectives that were too easy make way for real challenges, such as "Win 2 stage races".',
