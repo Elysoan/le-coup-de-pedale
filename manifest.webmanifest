@@ -1,0 +1,26 @@
+{
+  "name": "Le coup de pédale",
+  "short_name": "Coup de pédale",
+  "description": "Jeu de simulation de carrière de cyclisme professionnel",
+  "icons": [
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF7EF",
+  "theme_color": "#D4881B",
+  "lang": "fr"
+}

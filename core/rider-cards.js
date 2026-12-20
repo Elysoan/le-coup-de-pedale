@@ -81,7 +81,7 @@ function riderHeaderHTML(){
           return `<p class="small" style="color:${_color};margin:2px 0 0;">${_icon} ${tf('seasonObjective','Objectif')} : ${_objLabel} — <em>${_status}</em></p>`;
         })()}
         ${r.teammate ? `<p class="small">🤝 ${tf('teammateWord','Coéquipier')} : ${r.teammate.name} (${TEAMMATE_ARCHETYPE_LABELS[r.teammate.archetype]})${r.isMentor?` · 🧑‍🏫 ${tf('youAreMentor','Tu es son mentor')}`:''}</p>` : ''}
-        <button class="btn ghost" style="margin-top:6px;font-size:0.78rem;padding:6px 10px;" onclick="NAV_RETURN_TO='inrun';STATE._navReturnScreen=STATE._screen;renderCareerJournal()">📖 ${tf('careerJournal','Journal de carrière')}</button>
+        <button class="btn ghost" style="margin-top:6px;font-size:0.78rem;padding:6px 10px;" onclick="NAV_RETURN_TO='inrun';rememberNavReturn();renderCareerJournal()">📖 ${tf('careerJournal','Journal de carrière')}</button>
       `;
       const openLabel = tf('expand','▼ Déplier');
       const closeLabel = tf('collapse','▲ Replier');
@@ -114,7 +114,7 @@ function riderHeaderHTML(){
       ${(()=>{
         const canCancel = r.fatigue>70 && STATE.runQueue && (STATE.freeCancelsRemaining||0)>0 && STATE.runQueue.slice(STATE.runRaceIdx||0).some(rc=>!STATE.imposedRaceIds.includes(rc.id));
         if(!canCancel) return '';
-        return `<button class="btn ghost" style="margin-top:6px;font-size:0.78rem;padding:6px 10px;" onclick="renderCancelRaceScreen()">🩹 ${tf('manageCalendar','Gérer mon calendrier')} (${STATE.freeCancelsRemaining})</button>`
+        return `<button class="btn ghost" style="margin-top:6px;font-size:0.78rem;padding:6px 10px;" onclick="rememberNavReturn();renderCancelRaceScreen()">🩹 ${tf('manageCalendar','Gérer mon calendrier')} (${STATE.freeCancelsRemaining})</button>`
           + tipBox('free-cancel', "Au-delà de 70 de fatigue, tu peux annuler jusqu'à 2 courses à venir par saison sans pénalité — aucun forfait, aucune perte de réputation — pour souffler.", tf('tipFreeCancel'));
       })()}
     </div>

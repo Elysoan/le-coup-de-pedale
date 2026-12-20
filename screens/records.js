@@ -26,6 +26,16 @@ function renderHallOfFame(){
 function setAlmanacFilter(f){ ALMANAC_FILTER = f; renderRaceAlmanac(); }
 function setAlmanacScope(s){ ALMANAC_SCOPE = s; renderRaceAlmanac(); }
 
+/* Retour de l'almanach : vers l'écran de jeu d'où il a été ouvert (mémorisé par
+   rememberNavReturn()), pas systématiquement vers le calendrier — ouvert depuis un
+   résultat de course, ce retour au calendrier permettait de reconfirmer celui-ci et de
+   relancer la saison depuis la première course. */
+function almanacBackAction(){
+  if(!STATE || !STATE.rider) return 'renderMainMenu()';
+  if(STATE.rider.retired) return 'renderCareerEnd()';
+  return 'restoreNavReturnScreen()';
+}
+
 function renderRaceAlmanac(){
   if(STATE) STATE._screen = 'racealmanac';
   const r = STATE ? STATE.rider : null;
@@ -77,7 +87,7 @@ function renderRaceAlmanac(){
       ${filterChip('unraced', tf('almanacFilterUnraced','Jamais courues'))}
     </div>
     <div class="card" style="padding:8px 12px;">${rows}</div>
-    <button class="btn ghost" onclick="${STATE && STATE.seasonRacePool ? 'renderCalendarScreen()' : 'renderMainMenu()'}">${STATE && STATE.seasonRacePool ? tf('backToCalendar','← Retour au calendrier') : tf('back','← Retour')}</button>
+    <button class="btn ghost" onclick="${almanacBackAction()}">${tf('back','← Retour')}</button>
   `);
 }
 

@@ -10,10 +10,10 @@ function setHTML(html, keepScroll){
   app().innerHTML = html;
   if(STATE && STATE.rider){
     app().insertAdjacentHTML('beforeend', `<button class="footer-link" style="display:block;margin:18px auto 0;text-align:center;" onclick="renderMainMenu()">${tf('mainMenu','🏠 Menu principal')}</button>`);
-    app().insertAdjacentHTML('beforeend', `<button class="footer-link" style="display:block;margin:6px auto 0;text-align:center;" onclick="renderRaceAlmanac()">${tf('raceAlmanac','📖 Almanach des courses')}</button>`);
+    app().insertAdjacentHTML('beforeend', `<button class="footer-link" style="display:block;margin:6px auto 0;text-align:center;" onclick="rememberNavReturn();renderRaceAlmanac()">${tf('raceAlmanac','📖 Almanach des courses')}</button>`);
     /* Réglages jusqu'ici seulement accessibles hors course (menu principal/création) —
        un joueur en pleine saison qui veut passer en thème sombre devait tout quitter. */
-    app().insertAdjacentHTML('beforeend', `<button class="footer-link" style="display:block;margin:6px auto 0;text-align:center;" onclick="NAV_RETURN_TO='inrun';STATE._navReturnScreen=STATE._screen;renderSettingsScreen()">${tf('accessibility','♿ Accessibilité')}</button>`);
+    app().insertAdjacentHTML('beforeend', `<button class="footer-link" style="display:block;margin:6px auto 0;text-align:center;" onclick="NAV_RETURN_TO='inrun';rememberNavReturn();renderSettingsScreen()">${tf('accessibility','♿ Accessibilité')}</button>`);
   }
   app().insertAdjacentHTML('beforeend', `<a href="https://x.com/lecoupdepedale" target="_blank" rel="noopener" style="display:block;text-align:center;margin:14px auto 6px;font-size:0.72rem;color:var(--text-soft);text-decoration:none;opacity:0.75;">𝕏 @lecoupdepedale</a>`);
   /* Accessibilité clavier : les éléments cliquables non-natifs (div/span avec onclick,

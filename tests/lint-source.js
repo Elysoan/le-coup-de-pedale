@@ -92,6 +92,35 @@ const withoutComments = allScripts
   if(scriptFailures === 0) pass('Chaque <script> (inline ou src local) est syntaxiquement valide pris isolément.');
 }
 
+// ---- Service worker : la liste PRECACHE couvre tout ce que charge index.html ----
+/* Un fichier oublié dans service-worker.js ne casse rien en ligne, mais le jeu planterait
+   hors-ligne au premier chargement suivant l'installation (script manquant). */
+{
+  const swPath = path.join(__dirname, '..', 'service-worker.js');
+  if(!fs.existsSync(swPath)){
+    fail("service-worker.js absent alors qu'index.html l'enregistre.");
+  } else {
+    const sw = fs.readFileSync(swPath, 'utf8');
+    const listMatch = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
+    const listed = new Set(listMatch ? [...listMatch[1].matchAll(/'([^']+)'/g)].map(m => m[1]) : []);
+    const assetsDir = path.join(__dirname, '..', 'assets');
+    const assetFiles = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir).map(f => 'assets/' + f) : [];
+    const expected = localSrcFiles.concat(assetFiles, ['index.html', 'manifest.webmanifest']);
+    const missing = expected.filter(f => !listed.has(f));
+    const extra = [...listed].filter(f => f !== './' && !expected.includes(f));
+    if(missing.length) fail(`Fichiers absents de PRECACHE dans service-worker.js (et penser à changer CACHE_VERSION) : ${missing.join(', ')}`);
+    if(extra.length) fail(`Fichiers listés dans PRECACHE mais introuvables/non chargés : ${extra.join(', ')}`);
+    if(!missing.length && !extra.length) pass(`PRECACHE du service worker synchronisé (${listed.size} entrées).`);
+  }
+}
+
+// ---- Pas d'image base64 réintégrée dans index.html ----
+{
+  const b64 = (html.match(/data:image\/[a-z]+;base64,/g) || []).length;
+  if(b64 === 0) pass("Aucune image base64 intégrée à index.html (images servies depuis assets/).");
+  else fail(`${b64} image(s) base64 intégrée(s) à index.html : les placer dans assets/ (et dans PRECACHE du service worker).`);
+}
+
 console.log('');
 if(failures > 0){
   console.error(`Lint échoué : ${failures} problème(s).`);

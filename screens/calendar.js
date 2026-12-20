@@ -215,7 +215,7 @@ function renderCalendarScreen(keepScroll){
     </div>
     <div class="card" style="padding:8px 12px;">${rows}</div>
     <button class="btn" ${(over65||under40)?'disabled':''} ${under40?'aria-describedby="cal-warn-under"':(over65?'aria-describedby="cal-warn-over"':'')} onclick="confirmCalendar()">🚀 ${tf('startSeason','Lancer la saison')}</button>
-    <button class="btn ghost" onclick="renderRaceAlmanac()">${tf('raceAlmanac','📖 Almanach des courses')}</button>
+    <button class="btn ghost" onclick="rememberNavReturn();renderRaceAlmanac()">${tf('raceAlmanac','📖 Almanach des courses')}</button>
     ${(STATE.rider.seasonHistory&&STATE.rider.seasonHistory.length>0)?`<button class="btn ghost" onclick="renderSeasonHistory()">📜 ${SETTINGS.lang==='en'?'Season history':'Historique des saisons'}</button>`:''}
   `, keepScroll);
 }
@@ -458,6 +458,17 @@ function confirmCalendar(){
   beginRace();
 }
 
+/* Première course annulable : la course pointée par runRaceIdx si elle n'a pas encore
+   commencé, sinon la suivante. Ouvert depuis une course en cours (ou son résultat, avant
+   que l'index n'avance), annuler la course pointée retirait la course en cours elle-même :
+   le retour tombait alors sur une course inexistante (plantage), ou sur la suivante à
+   moitié initialisée. */
+const RACE_IN_PROGRESS_SCREENS = ['currentevent', 'rolechoice', 'raceresult', 'rivalduel'];
+function firstCancelableRaceIdx(){
+  const started = RACE_IN_PROGRESS_SCREENS.includes(STATE._navReturnScreen);
+  return (STATE.runRaceIdx||0) + (started ? 1 : 0);
+}
+
 /* ---- Annulation de course sans pénalité (fatigue élevée) ----
    Accessible dès que la fatigue dépasse 70 (même seuil que l'alerte déjà affichée dans
    riderHeaderHTML) : jusqu'à 2 courses à venir non imposées peuvent être retirées du
@@ -465,7 +476,7 @@ function confirmCalendar(){
    saison sans passer par tout un système de gestion de forme. */
 function renderCancelRaceScreen(){
   if(STATE) STATE._screen = 'cancelrace';
-  const upcoming = (STATE.runQueue||[]).slice(STATE.runRaceIdx||0).filter(rc=>!STATE.imposedRaceIds.includes(rc.id));
+  const upcoming = (STATE.runQueue||[]).slice(firstCancelableRaceIdx()).filter(rc=>!STATE.imposedRaceIds.includes(rc.id));
   const remaining = STATE.freeCancelsRemaining || 0;
   setHTML(`
     ${heroHTML('🩹 '+tf('manageCalendarTitle','Gérer mon calendrier'), tf('manageCalendarDesc',"Ta fatigue est élevée. Tu peux annuler une course à venir sans pénalité (aucun forfait, aucune perte de réputation) pour souffler avant la suite de la saison."))}
@@ -478,7 +489,7 @@ function renderCancelRaceScreen(){
         </div>
       `).join('') : `<p class="small center" style="padding:8px;">${tf('noCancelableRace',"Aucune course à venir que tu puisses annuler (les courses imposées par l'équipe restent obligatoires).")}</p>`}
     </div>
-    <button class="btn ghost" onclick="${STATE.seasonRacePool ? 'renderCalendarScreen()' : 'renderMainMenu()'}">${tf('back','← Retour')}</button>
+    <button class="btn ghost" onclick="${STATE.rider && !STATE.rider.retired ? 'restoreNavReturnScreen()' : 'renderMainMenu()'}">${tf('back','← Retour')}</button>
   `);
 }
 
@@ -486,7 +497,7 @@ function cancelUpcomingRace(raceId){
   if((STATE.freeCancelsRemaining||0) <= 0) return;
   if(STATE.imposedRaceIds.includes(raceId)) return;
   const idx = STATE.runQueue.findIndex(rc=>rc.id===raceId);
-  if(idx < (STATE.runRaceIdx||0)) return; // déjà courue ou en cours, rien à annuler
+  if(idx < firstCancelableRaceIdx()) return; // déjà courue ou en cours, rien à annuler
   const race = STATE.runQueue[idx];
   STATE.runQueue.splice(idx, 1);
   STATE.seasonTotalDays = Math.max(0, (STATE.seasonTotalDays||0) - race.days);

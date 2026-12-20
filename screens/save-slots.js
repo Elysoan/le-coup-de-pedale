@@ -140,7 +140,7 @@ function resumeSlot(i){
   else if(screen==='calendar') renderCalendarScreen();
   else if(screen==='rolechoice' && _hasValidCurrentRace) renderRoleChoice(STATE.runQueue[STATE.runRaceIdx]);
   else if(screen==='nextracebchoice') beginRaceOrFinish();
-  else if(screen==='currentevent') renderCurrentEvent();
+  else if(screen==='currentevent' && _hasValidCurrentRace) renderCurrentEvent();
   else if(screen==='styleconfirm') renderStyleConfirmEvent(detectRiderProfile(STATE.rider)||STATE.rider.styleId);
   else if(screen==='trajectorychoice') renderTrajectoryChoice();
   else if(screen==='worldevents') renderWorldEventsScreen();
@@ -149,6 +149,7 @@ function resumeSlot(i){
   else if(screen==='contractscreen') renderContractScreen();
   else if(screen==='personalevent' && STATE.pendingPersonalEvent) renderPersonalEvent();
   else if(screen==='cancelrace') renderCancelRaceScreen();
+  else if(continueFromTransientScreen(screen)) return;
   else if(STATE.runQueue && STATE.runQueue.length) renderCalendarScreen();
   else renderSeasonSetupScreen();
 }

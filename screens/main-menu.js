@@ -53,6 +53,7 @@ function renderMainMenu(){
         <span style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);border-radius:20px;padding:6px 14px;font-size:0.78rem;font-weight:700;color:#fff;">🌍 ${tf('pill20countries','20 nationalités')}</span>
       </div>
     </div>
+    ${whatsNewCardHTML(hasProgress || hasAnyCareer)}
     ${firstEmptySlot !== undefined ? `<button class="btn" style="font-size:1.05rem;padding:14px;margin-bottom:20px;" onclick="selectSlot(${firstEmptySlot})">${tf('startCareerCTA','🚀 Débuter une carrière')}</button>` : ''}
     ${hasProgress ? `
     <h3>📊 ${tf('yourProgress','Ta progression')}</h3>
@@ -63,6 +64,7 @@ function renderMainMenu(){
     </div>
     ${best ? `<p class="small" style="margin:-4px 0 14px;text-align:center;">🏆 ${tf('bestCareer','Meilleure carrière')} : <strong>${best.name}</strong> — ${legacyTitleText(best.title)}</p>` : ''}
     ` : ''}
+    <button class="btn ghost" onclick="renderWeeklyChallenge()" style="border-color:var(--orange);color:var(--orange-dark);">🗓️ ${tf('weeklyTitle','Défi de la semaine')}</button>
     ${SESSION.careersCompleted > 0 ? `<button class="btn ghost" onclick="renderChallenge()" style="border-color:var(--orange);color:var(--orange-dark);">🎯 ${tf('challengeMode','Mode défi')}</button>` : ''}
     <h3>💾 ${tf('yourSlots','Tes 3 emplacements de carrière')}</h3>
     ${[0,1,2].map(slotCardHTML).join('')}
@@ -77,6 +79,7 @@ function renderMainMenu(){
     <div class="footer-links">
       <button class="footer-link" onclick="NAV_RETURN_TO='menu';renderTutorialScreen()">${tf('howToPlay','📖 Comment jouer ?')}</button>
       <button class="footer-link" onclick="NAV_RETURN_TO='menu';renderSettingsScreen()">${tf('accessibility','♿ Accessibilité')}</button>
+      <button class="footer-link" onclick="renderBackupScreen()">💾 ${tf('backupTitle','Sauvegarde')}</button>
     </div>
   `);
 }

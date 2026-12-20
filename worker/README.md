@@ -10,6 +10,10 @@ scores publiés depuis le jeu et sert le top N.
   (code pays à 2 lettres, ex. `FR`, `BE`, `IT`). Omis ou invalide, chaque
   paramètre est simplement ignoré — le classement reste alors non filtré sur
   cette dimension.
+- `POST /weekly/submit` : enregistre le score d'une carrière du défi de la semaine
+  (accepté pour la semaine en cours, ou la précédente pendant 48 h après le lundi).
+- `GET /weekly/leaderboard?limit=50&week=2026-W51` : classement d'une semaine ISO
+  (semaine en cours si `week` est omis ou invalide).
 
 Aucun compte joueur, aucune authentification — juste une validation de plausibilité
 des valeurs reçues et une limite d'une soumission par minute et par IP.
@@ -78,3 +82,14 @@ Tant que ce redéploiement n'a pas été fait, `index.html` continue de fonction
 normalement : le paramètre `style` est simplement ignoré côté serveur (le
 classement affiché reste "tous styles confondus" même après avoir cliqué sur un
 filtre) — aucune régression, juste la fonctionnalité de filtre inactive.
+
+### Défi de la semaine (décembre 2026)
+
+Le défi de la semaine ajoute la table `weekly_leaderboard` et les routes `/weekly/*`.
+Les deux commandes ci-dessus suffisent (le schéma ne fait qu'ajouter une table).
+Tant qu'elles n'ont pas été lancées, le défi reste jouable dans le jeu : seul le
+classement de la semaine affiche « pas encore ouvert sur le serveur » et la
+publication du score échoue proprement (le joueur peut réessayer plus tard, son
+score reste en attente sur son appareil pendant la semaine).
+
+- Voir le classement d'une semaine : `wrangler d1 execute coupdepedale --remote --command="SELECT * FROM weekly_leaderboard WHERE week_id = '2026-W51' ORDER BY score DESC LIMIT 20;"`

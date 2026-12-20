@@ -25,11 +25,16 @@ function drawShareCard(r){
   if(!canvas) return;
   const ctx = canvas.getContext('2d');
   const logo = new Image();
-  logo.onload = () => {
-    const paint = () => paintShareCard(ctx, canvas, r, logo);
+  /* Le logo est désormais un fichier (assets/logo.png) et non plus une image intégrée :
+     s'il ne se charge pas (hors-ligne sans cache), la carte est dessinée sans lui plutôt
+     que de rester vide. */
+  const draw = (img) => {
+    const paint = () => paintShareCard(ctx, canvas, r, img);
     if(document.fonts && document.fonts.ready){ document.fonts.ready.then(paint); }
     else { paint(); }
   };
+  logo.onload = () => draw(logo);
+  logo.onerror = () => draw(null);
   logo.src = LOGO_B64;
 }
 
@@ -62,8 +67,8 @@ function paintShareCard(ctx, canvas, r, logo){
 
   const safeWidth = W - 140;
 
-  const logoW = 130, logoH = logoW * (logo.height/logo.width || 180/160);
-  ctx.drawImage(logo, W/2 - logoW/2, 56, logoW, logoH);
+  const logoW = 130, logoH = logoW * ((logo && logo.height/logo.width) || 180/160);
+  if(logo) ctx.drawImage(logo, W/2 - logoW/2, 56, logoW, logoH);
 
   ctx.fillStyle = '#FF8A3D';
   ctx.font = "900 40px 'Nunito', sans-serif";
@@ -201,6 +206,7 @@ function afterSplash(){
   const global = loadGlobalData();
   restoreGlobalData(global);
   SLOTS = loadSlotsData();
+  loadWeekly();
   SLOTS.forEach(s=>{ if(s && s.state && s.state.rider) backfillRiderFields(s.state.rider); });
   SUPPRESS_SAVE = false;
   renderMainMenu();
