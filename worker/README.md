@@ -70,6 +70,29 @@ plus tard sans rien changer au code.
 
 ## Mettre à jour un Worker déjà déployé
 
+### Automatiquement, via GitHub Actions (recommandé)
+
+Le workflow `.github/workflows/deploy-worker.yml` redéploie le Worker tout seul à
+chaque modification de `worker/` arrivée sur `main` : il retrouve l'identifiant de la
+base D1 par son nom, ré-applique `schema.sql`, publie le Worker puis vérifie que
+`/leaderboard` et `/weekly/leaderboard` répondent. Il se lance aussi à la demande
+(onglet **Actions** → *Déploiement du worker* → **Run workflow**).
+
+À faire une seule fois :
+
+1. Sur le tableau de bord Cloudflare : **My Profile → API Tokens → Create Token →
+   Custom token**, avec les permissions **Account › Workers Scripts › Edit** et
+   **Account › D1 › Edit** sur ton compte. Copier le jeton affiché.
+2. Noter l'**Account ID** (colonne de droite de la page *Workers & Pages*).
+3. Sur GitHub, dans le dépôt : **Settings → Secrets and variables → Actions →
+   New repository secret**, créer `CLOUDFLARE_API_TOKEN` (le jeton) et
+   `CLOUDFLARE_ACCOUNT_ID` (l'identifiant de compte).
+
+Le jeton reste dans les secrets GitHub : il n'apparaît ni dans les journaux ni dans le
+dépôt. Pour le révoquer, le supprimer côté Cloudflare.
+
+### À la main
+
 Après toute modification de `worker.js` ou `schema.sql` (par exemple le filtre par
 style), redéployer depuis `worker/` :
 
