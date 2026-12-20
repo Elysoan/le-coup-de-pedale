@@ -1,7 +1,7 @@
 /* Mesure de l'équilibrage du défi de la semaine : joue N carrières express (5 saisons,
    équipe Continentale imposée) avec le bot de simulate.js et, en fin de carrière, évalue
-   les 6 objectifs hebdomadaires possibles sur le même coureur. Comme challengeObjCheck()
-   ne dépend que du palmarès, une seule carrière renseigne les 6 objectifs à la fois.
+   les objectifs hebdomadaires possibles (actuels et anciens) sur le même coureur. Comme challengeObjCheck()
+   ne dépend que du palmarès, une seule carrière renseigne tous les objectifs à la fois.
    Les styles tournent (carrière i → STYLES[i % 5]) ; nationalité, équipe et graine du
    coureur sont tirées au hasard, comme d'une semaine à l'autre.
 
@@ -57,6 +57,7 @@ function startServer(){
       'toggleCalMonth','toggleHelp','startChallenge','startWeeklyChallenge',
       'renderWeeklyChallenge','renderWeeklyLeaderboard','publishWeeklyScore',
       'renderBackupScreen','exportSave','dismissWhatsNew'];
+    const ALL_IDS = ['win_3races','win_classique','win_semitour','win_2semitours','stage_win','top100_peak','podium_monument'];
     const cont = TEAMS.filter(t => t.tier === 'Continentale');
     const rnd = arr => arr[Math.floor(Math.random() * arr.length)];
     const out = [];
@@ -99,7 +100,8 @@ function startServer(){
         row.peakRank = r.peakWorldRank || r.worldRank;
         row.endTeamTier = (TEAMS.find(t => t.id === r.teamId) || {}).tier || null;
         row.obj = {};
-        WEEKLY_OBJECTIVE_IDS.forEach(id => { row.obj[id] = challengeObjCheck(id, r); });
+        ALL_IDS.forEach(id => { row.obj[id] = challengeObjCheck(id, r); });
+        row.drawnOk = weeklyObjectivesFor(style.id).map(id => row.obj[id]);
         const cr = window._creation || {};
         row.score = cr.weekly && typeof cr.weekly.score === 'number' ? cr.weekly.score : null;
       }
@@ -114,12 +116,17 @@ function startServer(){
   if (OUT) fs.writeFileSync(OUT, JSON.stringify(result, null, 1));
 
   const ok = result.filter(r => !r.crashed && r.retired);
-  const ids = ['win_3races','win_classique','win_semitour','stage_win','top100_peak','podium_monument'];
+  const ids = Object.keys((ok[0] || {}).obj || {});
   const styles = [...new Set(result.map(r => r.style))];
   const pct = (rows, id) => rows.length ? Math.round(100 * rows.filter(r => r.obj[id]).length / rows.length) + '%' : '-';
   console.log(`${result.length} carrières en ${secs}s · terminées ${ok.length} · crash/bloquées ${result.filter(r=>r.crashed).length} · pageErrors ${pageErrors.length} · probaBouton ${PRIMARY_PROB}`);
   console.log('Fin de carrière :', JSON.stringify(ok.reduce((a, r) => (a[r.reason] = (a[r.reason]||0)+1, a), {})));
   console.log(['objectif'.padEnd(16), 'TOUS', ...styles.map(s => s.slice(0, 9))].join('\t'));
   ids.forEach(id => console.log([id.padEnd(16), pct(ok, id), ...styles.map(s => pct(ok.filter(r => r.style === s), id))].join('\t')));
+  /* Taux de réussite de l'objectif réellement tiré : chaque objectif du style a la même
+     chance d'être tiré, donc moyenne des taux par objectif, puis moyenne sur les styles. */
+  const drawn = styles.map(s => { const rs = ok.filter(r => r.style === s); if (!rs.length) return 0;
+    const k = rs[0].drawnOk.length; let t = 0; for (let j = 0; j < k; j++) t += rs.filter(r => r.drawnOk[j]).length / rs.length; return t / k; });
+  console.log(['OBJECTIF TIRÉ'.padEnd(16), Math.round(100 * drawn.reduce((a, b) => a + b, 0) / drawn.length) + '%', ...drawn.map(d => Math.round(100 * d) + '%')].join('\t'));
   console.log(['n'.padEnd(16), ok.length, ...styles.map(s => ok.filter(r => r.style === s).length)].join('\t'));
 })();

@@ -267,6 +267,12 @@ function renderRaceResult(race, bestTier, repGain, confDelta, prize, teamPrize){
   let continueAttr = `onclick="nextAfterRaceResult()"`;
   let continueLabel = tf('continue','Continuer');
 
+  /* Défi de la semaine : une seule tentative officielle par semaine, qu'une blessure grave
+     tirée dès la première saison suffisait à anéantir (≈ 7 % des carrières express, dont
+     la moitié avant la saison 2). La blessure grave y devient une longue convalescence. */
+  const weeklySpared = !!(injury && injury.severity==='grave' && window._creation && window._creation.weekly);
+  if(weeklySpared) injury.severity = 'moderee';
+
   if(injury){
     if(injury.severity==='legere'){
       injuryBanner = `<div class="card" style="border:1.5px solid var(--red);background:var(--red-light);">
@@ -275,10 +281,11 @@ function renderRaceResult(race, bestTier, repGain, confDelta, prize, teamPrize){
         <p class="small">${tf('canRestartNext','Le coureur peut repartir dès la prochaine course du calendrier.')}</p>
       </div>`;
     } else if(injury.severity==='moderee'){
-      const missCount = 1 + Math.floor(Math.random()*3);
+      const missCount = weeklySpared ? 4 + Math.floor(Math.random()*3) : 1 + Math.floor(Math.random()*3);
       STATE.injuryAbsenceRemaining = missCount;
       injuryBanner = `<div class="card" style="border:1.5px solid var(--red);background:var(--red-light);">
-        <p><strong>🚑 ${causeLabelFor(injury.cause)} — ${tf('seriousInjury','blessure plus sérieuse')}.</strong></p>
+        <p><strong>${weeklySpared ? '⛑️' : '🚑'} ${causeLabelFor(injury.cause)} — ${weeklySpared ? tf('severe','grave') : tf('seriousInjury','blessure plus sérieuse')}.</strong></p>
+        ${weeklySpared ? `<p class="small"><strong>🗓️ ${tf('weeklyInjurySpared',"Défi de la semaine : pas de fin de carrière, mais une longue convalescence.")}</strong></p>` : ''}
         <p class="small" style="font-style:italic;">${injuryReason(injury.cause)}</p>
         <p class="small">${tf('convalescenceNote','Convalescence : absence prévue sur les')} ${missCount} ${tf(missCount>1?'nextRacesP':'nextRace','prochaine'+(missCount>1?'s':'')+' course'+(missCount>1?'s':'')+' du calendrier.')}</p>
       </div>`;

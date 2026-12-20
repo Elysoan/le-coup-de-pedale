@@ -18,6 +18,7 @@ function challengeObjLabelFor(id){
     case 'survive_8': return tf('challengeObjSeasonsCount','Tiens au moins ')+8+tf('challengeObjSeasonsSuffix',' saisons');
     case 'win_3races': return tf('challengeObjWin3Races','Remporte au moins 3 courses');
     case 'win_semitour': return tf('challengeObjWinSemitour',"Remporte une course par étapes");
+    case 'win_2semitours': return tf('challengeObjWin2Semitours',"Remporte 2 courses par étapes");
     case 'stage_win': return tf('challengeObjStageWin',"Remporte une étape");
     case 'top100_peak': return tf('challengeObjTop100Peak','Atteins le top 100 mondial');
     case 'podium_monument': return tf('challengeObjPodiumMonument','Monte sur le podium d\'un Monument');
