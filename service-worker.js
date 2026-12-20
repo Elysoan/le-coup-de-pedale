@@ -13,7 +13,7 @@
    vérifie que chaque <script src> local et chaque fichier de assets/ y figure.
    Changer CACHE_VERSION à chaque modification de cette liste. */
 
-const CACHE_VERSION = 'cdp-v3';
+const CACHE_VERSION = 'cdp-v4';
 const FONT_CACHE = 'cdp-fonts-v1';
 const NETWORK_TIMEOUT_MS = 4000;
 
@@ -101,6 +101,7 @@ const PRECACHE = [
   'screens/records.js',
   'screens/comparator.js',
   'lib/sparkline.js',
+  'lib/stage-profiles.js',
   'screens/season-flow.js',
   'data/sponsor-brands.js',
   'screens/mentor-sponsor.js',

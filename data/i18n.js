@@ -475,6 +475,8 @@ const I18N = {
     wn1:'<strong>Weekly challenge</strong>: the same rider for everyone, 5 seasons, and a leaderboard reset every Monday.',
     wn2:'<strong>Backup</strong>: export your progress to a file and restore it on any device.',
     wn3:'<strong>Offline</strong>: once loaded, the game works without a connection and starts faster.',
+    cl3Title:'New race screen', cl3Live:"<strong>Live racing</strong>: a redesigned race screen, road-book style, with on-air commentary and numbered choices. Tap to pick, then confirm with the button.", cl3Profiles:"<strong>Stage profiles</strong>: 19 profiles across 6 families (flat, hilly, medium and high mountain, time trial, cobbles and gravel) show where you are in the stage.", cl3Polish:"<strong>Polish</strong>: shorter splash screen (tap to skip), lighter menu for new players, compact footer.",
+    splashSkip:'Start', stageProfileWord:'Profile', homeCrowdChip:'Home crowd', signatureRaceChip:'Your favourite race', raceLiveLabel:'Live race', riderSheet:'Rider', liveWord:'LIVE', yourChoice:'Your choice', pickAnOption:'Pick an option', confirmOption:'Confirm option', freeSlotsP:'{n} free slots', freeSlot1:'1 free slot', mainMenuShort:'🏠 Menu', raceAlmanacShort:'📖 Almanac', settingsShort:'⚙️ Settings',
     changelogTitle:"What's new", changelogAll:'All updates', changelogDesc:'The latest updates to Le Coup de Pédale.',
     cl2Title:'Game rebalance', cl1Title:'Weekly challenge, backup and offline play',
     cl2Weekly:'<strong>Weekly challenge</strong>: the objective now matches the rider\'s style, and objectives that were too easy make way for real challenges, such as "Win 2 stage races".',

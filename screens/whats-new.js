@@ -9,6 +9,11 @@
 
 function changelogEntries(){
   return [
+    {version:'2026-12c', date:'2026-12-20', title: tf('cl3Title','Nouvel écran de course'), items:[
+      {icon:'📡', text: tf('cl3Live',"<strong>Course en direct</strong> : un écran de course repensé, façon road-book, avec le récit au micro et des choix numérotés. Un toucher choisit, le bouton valide.")},
+      {icon:'⛰️', text: tf('cl3Profiles',"<strong>Profils d'étape</strong> : 19 profils dans 6 familles (plat, vallonné, moyenne et haute montagne, contre-la-montre, pavés et chemins) montrent où tu en es dans l'étape.")},
+      {icon:'✨', text: tf('cl3Polish',"<strong>Finitions</strong> : écran de démarrage plus court (un toucher le passe), menu allégé pour les nouveaux joueurs, pied de page compact.")},
+    ]},
     {version:'2026-12b', date:'2026-12-20', title: tf('cl2Title','Rééquilibrage du jeu'), items:[
       {icon:'🌍', text: tf('wn5',"<strong>Classement mondial plus réaliste</strong> : grimper au sommet demande de grandes victoires, et une partie des points expire chaque saison.")},
       {icon:'🎯', text: tf('cl2Weekly',"<strong>Défi de la semaine</strong> : l'objectif est désormais adapté au style du coureur, et les objectifs trop faciles laissent place à de vrais défis, comme « Remporte 2 courses par étapes ».")},

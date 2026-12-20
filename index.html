@@ -173,14 +173,12 @@ p{line-height:1.5;color:var(--text-soft);margin:6px 0;font-weight:600;font-size:
   position:relative;
   overflow:hidden;
 }
-.card::after{
-  content:'';
-  position:absolute; right:8px; bottom:6px;
-  width:34px; height:17px;
-  background-image:var(--bike-corner-img);
-  background-repeat:no-repeat; background-size:contain;
-  opacity:0.35; pointer-events:none;
-}
+/* (Ancien petit vélo décoratif dans le coin de chaque carte retiré : répété sur toutes les
+   cartes, il chargeait l'écran et chevauchait parfois un bouton.) */
+/* Titre d'écran focalisé par setHTML() (tabindex=-1) pour l'annoncer aux lecteurs
+   d'écran : ce n'est pas un élément interactif, il n'a pas besoin du cadre de focus,
+   qui s'affichait comme un rectangle noir autour du titre à l'ouverture du jeu. */
+[tabindex="-1"]:focus{outline:none;}
 
 .btn{
   display:block;
@@ -293,7 +291,7 @@ select{
 }
 .splash-screen{
   min-height:calc(80vh + 22px); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:3vh;
-  animation:splashFade 2.2s ease forwards;
+  animation:splashFade 1.5s ease forwards;
   margin:-22px -16px 0; width:calc(100% + 32px);
   background-size:cover; background-position:center top; background-repeat:no-repeat;
 }
@@ -345,6 +343,64 @@ select{
 }
 .small{font-size:0.8rem;color:var(--text-soft);font-weight:600;}
 .narrative-text{font-size:1.08rem;line-height:1.45;color:var(--text);font-weight:700;font-style:italic;margin:8px 0;}
+/* ---- Écran de course « road-book en direct » (screens/current-event.js) ----
+   Bandeau sombre façon retransmission (identique en mode clair et sombre), profil de
+   l'étape, choix numérotés en grille ; un toucher sélectionne, le bouton valide. */
+.rb-live{background:#1E2430;color:#F4EFE3;border-radius:var(--radius-lg);padding:12px 16px 12px;margin-bottom:14px;border:1px solid rgba(255,255,255,0.06);}
+.rb-rider{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid rgba(244,239,227,0.14);font-size:0.82rem;}
+.rb-rider-name{font-weight:900;}
+.rb-rider-meta{color:#B9C0CC;font-weight:700;}
+.rb-rider-stats{margin-left:auto;color:#DDE2EA;font-weight:700;}
+.rb-rider-stats b{color:#FFB26B;}
+.rb-rider-stats b.is-high{color:#FF8A7A;}
+.rb-rider-toggle{background:rgba(244,239,227,0.10);color:#F4EFE3;border:none;border-radius:8px;padding:6px 10px;font:800 0.78rem 'Nunito',sans-serif;cursor:pointer;min-height:32px;}
+.rb-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.72rem;font-weight:600;color:#B9C0CC;letter-spacing:0.04em;text-transform:uppercase;}
+.rb-live-pill{display:inline-flex;align-items:center;gap:6px;background:#D93A2E;color:#fff;border-radius:4px;padding:2px 8px;font-family:'Nunito',sans-serif;font-weight:900;font-size:0.68rem;letter-spacing:0.08em;}
+.rb-live-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;}
+.rb-title{color:#F4EFE3;font-size:1.55rem;line-height:1.1;margin:6px 0 8px;}
+.rb-profile{display:block;margin:2px 0 4px;}
+.rb-profile .stage-profile{display:block;height:84px;}
+.rb-legend{display:flex;justify-content:space-between;gap:8px;font-size:0.7rem;font-weight:600;color:#B9C0CC;letter-spacing:0.04em;text-transform:uppercase;}
+.rb-legend strong{color:#FFC761;font-weight:700;}
+.rb-kicker{display:flex;align-items:center;gap:8px;font-size:0.76rem;font-weight:700;color:var(--hero-dark);letter-spacing:0.05em;text-transform:uppercase;margin:0 0 6px;}
+.rb-quote{margin:0 0 8px;font-size:1.06rem;line-height:1.45;font-weight:800;color:var(--text);}
+.rb-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.rb-chip{font-size:0.76rem;font-weight:800;padding:3px 9px;border-radius:6px;background:var(--surface-alt);color:var(--text-soft);}
+.rb-chip.good{background:var(--green-light);color:var(--green-dark);}
+.rb-chip.bad{background:var(--red-light);color:#B3261E;}
+.rb-chip.love{background:var(--pink-light);color:var(--pink-dark);}
+.rb-chip.rival{background:var(--blue-light);color:var(--blue-dark);}
+.rb-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 4px;}
+.rb-choices > .rb-choice:last-child:nth-child(odd){grid-column:1 / -1;}
+@media (max-width:350px){ .rb-choices{grid-template-columns:1fr;} }
+.rb-choice{display:flex;flex-direction:column;gap:8px;text-align:left;min-height:118px;padding:12px;border-radius:12px;background:var(--surface);color:var(--text);border:2px solid var(--line);font:inherit;cursor:pointer;transition:border-color .12s ease, background .12s ease;}
+.rb-choice:focus-visible{outline:2px solid var(--green-dark);outline-offset:2px;}
+.rb-choice-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;}
+.rb-num{font-size:1.3rem;font-weight:600;color:var(--text-soft);}
+.rb-risk{font-size:0.68rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;}
+.rb-choice-label{flex:1;font-size:0.92rem;font-weight:800;line-height:1.28;}
+.rb-choice-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;}
+.rb-bars{display:flex;gap:3px;align-items:flex-end;height:13px;}
+.rb-bars span{width:12px;background:var(--line);}
+.rb-bars span:nth-child(1){height:5px;} .rb-bars span:nth-child(2){height:7.5px;} .rb-bars span:nth-child(3){height:10px;} .rb-bars span:nth-child(4){height:13px;}
+.rb-crash{font-size:0.72rem;font-weight:800;color:#B3261E;}
+.rb-sur .rb-risk{color:var(--blue-dark);} .rb-sur .rb-bars .on{background:var(--blue);}
+.rb-equilibre .rb-risk{color:var(--text-soft);} .rb-equilibre .rb-bars .on{background:var(--text-soft);}
+.rb-audacieux .rb-risk{color:var(--hero-dark);} .rb-audacieux .rb-bars .on{background:var(--hero);}
+.rb-loufoque{border-style:dashed;border-color:var(--purple);} .rb-loufoque .rb-risk{color:#6B3FD1;} .rb-loufoque .rb-bars .on{background:var(--purple);}
+.rb-choice.is-picked{background:#1E2430;color:#F4EFE3;border:2px solid var(--hero);}
+.rb-choice.is-picked .rb-num{color:#F4EFE3;}
+.rb-choice.is-picked .rb-risk{color:#FFB26B;}
+.rb-choice.is-picked .rb-bars span{background:#3A4252;}
+.rb-choice.is-picked .rb-bars .on{background:#FFB26B;}
+.rb-choice.is-picked .rb-crash{color:#FF9C8F;}
+.btn.rb-cta{background:#C6500A;color:#fff;box-shadow:0 5px 0 #8F3A07;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .rb-chip.bad, :root:not([data-theme="light"]) .rb-crash{color:#FF9C8F;}
+  :root:not([data-theme="light"]) .rb-loufoque .rb-risk{color:#C3A6FF;}
+}
+:root[data-theme="dark"] .rb-chip.bad, :root[data-theme="dark"] .rb-crash{color:#FF9C8F;}
+:root[data-theme="dark"] .rb-loufoque .rb-risk{color:#C3A6FF;}
 .team-card{cursor:pointer;}
 .team-card.selected{border-color:var(--green);background:var(--green-light);}
 
@@ -1071,6 +1127,7 @@ const WACKY_CHOICE_LABELS = new Proxy(WACKY_CHOICE_LABELS_FR, {
 
 
 </script>
+<script src="lib/stage-profiles.js"></script>
 <script src="screens/current-event.js"></script>
 <script>
 </script>

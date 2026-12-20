@@ -17,7 +17,6 @@ function renderCurrentEvent(){
   const form = riderFormStatus(STATE.rider);
   const isHomeRace = race.flag && race.flag === COUNTRIES.find(c=>c.code===STATE.rider.countryCode)?.flag;
   const isSignatureRace = STATE.rider.signatureRaceId && STATE.rider.signatureRaceId === race.id;
-  const riskIcon = {sur:'🛡️', equilibre:'⚖️', audacieux:'🎲', loufoque:'🤪'};
   /* Indicateur stat↔phase : montre au joueur si ses stats sont adaptées à cet event */
   const _statAvgForEvent = statFocusAverage(STATE.rider, event.focus);
   const _statIndicator = (() => {
@@ -27,7 +26,6 @@ function renderCurrentEvent(){
     if(_statAvgForEvent >= 50) return {icon:'⚡', color:'var(--text-soft)', label: lang ? `You can hold your own here (${v})` : `Tu peux t'y accrocher (${v})`};
     return {icon:'😬', color:'var(--red)', label: lang ? `This phase doesn't play to your strengths (${v})` : `Cette phase ne joue pas en ta faveur (${v})`};
   })();
-  const statMatchHTML = `<p class="small" style="color:${_statIndicator.color};margin:2px 0 0;">${_statIndicator.icon} ${_statIndicator.label}</p>`;
   /* Mini-résultat de la phase précédente sur courses multi-étapes */
   const _lpr = STATE._lastPhaseResult;
   STATE._lastPhaseResult = null;
@@ -41,50 +39,114 @@ function renderCurrentEvent(){
       <p class="small" style="margin:0;color:var(--text-soft);">${_lang?'Result of the previous phase':'Résultat de la phase précédente'}</p>
     </div>
   </div>` : '';
+  /* Profil de l'étape : calculé une fois par évènement puis mémorisé (sauvegardé avec la
+     course), comme la météo. Une phase d'ouverture (bonus) montre le profil de l'étape
+     qu'elle précède, coureur placé en début de parcours. */
+  const _profileEvent = event._isBonus ? (race.events.slice(STATE.runEventIdx+1).find(e=>!e._isBonus) || event) : event;
+  if(!_profileEvent._profileId){
+    _profileEvent._profileId = stageProfileFor(`${_profileEvent.title} ${_profileEvent.desc}`, _profileEvent.focus, `${race.id}|${_profileEvent.title}`).id;
+  }
+  const profile = stageProfileById(_profileEvent._profileId) || STAGE_PROFILES[0];
+  const bonusOrdinal = race.events.slice(0, STATE.runEventIdx).filter(e=>e._isBonus).length;
+  const progress = stageProfileProgress(profile, !!event._isBonus, bonusOrdinal);
+  const pLabel = stageProfileLabel(profile, SETTINGS.lang);
+  const profileSVG = stageProfileSVG(profile, progress, {label: `${tf('stageProfileWord','Profil')} : ${pLabel.type} — ${pLabel.name}`});
+
+  const r = STATE.rider;
+  const country = COUNTRIES.find(c=>c.code===r.countryCode);
+  const style = STYLES.find(s=>s.id===r.styleId);
+  const fat = Math.round(r.fatigue);
+  if(RACE_RIDER_OPEN === null) RACE_RIDER_OPEN = r.fatigue > 55; // fatigue élevée : fiche ouverte (alerte, annulation gratuite)
+  RACE_PICK = null;
+
+  const stageCounter = (() => {
+    if(race.type==='grandtour'){
+      if(event._isBonus) return tf('racePhase','Phase de course');
+      const weekNum = race.events.slice(0, STATE.runEventIdx+1).filter(e=>!e._isBonus).length;
+      const weekTotal = race.sampleWeeks || (race._baseEventCount||race.events.length);
+      return `${tf('weekCounter','Semaine')} ${weekNum}/${weekTotal}`;
+    }
+    // Courses multi-jours : répartition linéaire des évènements sur les jours réels
+    const totalDays = race.days || 1;
+    if(totalDays > 1){
+      const dayNum = Math.max(1, Math.round((STATE.runEventIdx + 0.5) / race.events.length * totalDays));
+      return `${tf('dayCounter','Jour')} ${dayNum}/${totalDays}`;
+    }
+    return '';
+  })();
+  const metaBits = [stageCounter, MONTHS[race.month], `${weather.icon} ${weather.label}`].filter(Boolean).join(' · ');
+  const phaseNum = `${String(STATE.runEventIdx+1).padStart(2,'0')}/${String(race.events.length).padStart(2,'0')}`;
+  const riskLevel = {sur:1, equilibre:2, audacieux:3, loufoque:4};
+  const chips = [
+    isHomeRace ? `<span class="rb-chip good">📣 ${tf('homeCrowdChip','Public à domicile')}</span>` : '',
+    isSignatureRace ? `<span class="rb-chip love">❤️ ${tf('signatureRaceChip','Ta course de cœur')}</span>` : '',
+    event._isRivalEvent ? `<span class="rb-chip rival">🥊 ${tf('rivalPresentNote','Duel en cours !')}</span>` : '',
+    `<span class="rb-chip ${_statAvgForEvent>=70?'good':_statAvgForEvent>=50?'':'bad'}">${_statIndicator.icon} ${_statIndicator.label}</span>`,
+  ].join('');
+
   setHTML(`
-    ${riderHeaderHTML()}
+    <section class="rb-live" aria-label="${tf('raceLiveLabel','Course en direct')}">
+      <div class="rb-rider">
+        <span aria-hidden="true">${country?country.flag:''}</span>
+        <span class="rb-rider-name">${r.name}</span>
+        <span class="rb-rider-meta">${style?style.name:''} · ${r.age} ${tf('yo','ans')}</span>
+        <span class="rb-rider-stats">${form.icon} ${form.label} · ${tf('fatigueWord','Fatigue')} <b class="${fat>55?'is-high':''}">${fat}</b></span>
+        <button class="rb-rider-toggle" onclick="toggleRaceRiderCard()" aria-expanded="${RACE_RIDER_OPEN?'true':'false'}">${tf('riderSheet','Fiche')} ${RACE_RIDER_OPEN?'▴':'▾'}</button>
+      </div>
+      <div class="rb-meta mono"><span class="rb-live-pill">${tf('liveWord','EN DIRECT')}</span><span>${metaBits}</span></div>
+      <h2 class="rb-title">${race.flag?race.flag+' ':''}${race.name}</h2>
+      <div class="rb-profile">${profileSVG}</div>
+      <div class="rb-legend mono"><span>${tf('stageProfileWord','Profil')} · <strong>${pLabel.type}</strong></span><span>${pLabel.name}</span></div>
+    </section>
+    ${RACE_RIDER_OPEN ? riderHeaderHTML() : ''}
     ${lastPhaseHTML}
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2>${race.flag?race.flag+' ':''}${race.name}</h2>
-        ${badgeHTML(race.type)}
-      </div>
-      <p class="small">🗓️ ${MONTHS[race.month]}${(() => {
-        if(race.type==='grandtour'){
-          if(event._isBonus) return ` · ${tf('racePhase','Phase de course')}`;
-          const weekNum = race.events.slice(0, STATE.runEventIdx+1).filter(e=>!e._isBonus).length;
-          const weekTotal = race.sampleWeeks || (race._baseEventCount||race.events.length);
-          return ` · ${tf('weekCounter','Semaine')} ${weekNum}/${weekTotal}`;
-        }
-        // Pour les courses multi-jours (semitours) : afficher le jour
-        // On répartit les events sur les jours réels de la course (race.days)
-        const totalDays = race.days || 1;
-        if(totalDays > 1){
-          const totalEvents = race.events.length;
-          // Position actuelle dans les events (0-indexé)
-          const evIdx = STATE.runEventIdx;
-          // Jour estimé : répartition linéaire des events sur les jours
-          const dayNum = Math.max(1, Math.round((evIdx + 0.5) / totalEvents * totalDays));
-          return ` · ${tf('dayCounter','Jour')} ${dayNum}/${totalDays}`;
-        }
-        return '';
-      })()} · ${tf('raceCounter','Course')} ${STATE.runRaceIdx+1} ${tf('ofSeason','de la saison')}</p>
-      <p class="small">${weather.icon} ${weather.label} · ${form.icon} ${form.label}</p>
-      ${isHomeRace ? `<p class="small" style="color:var(--green-dark);font-weight:700;">📣 ${tf('homeCrowdNote','Le public te porte — tu cours à domicile !')}</p>` : ''}
-      ${isSignatureRace ? `<p class="small" style="color:var(--pink);font-weight:700;">❤️ ${tf('signatureRaceNote','Ta course de cœur — celle que tu attends toute la saison !')}</p>` : ''}
-      ${event._isRivalEvent ? `<p class="small" style="color:var(--blue);font-weight:700;">🥊 ${tf('rivalPresentNote','Duel en cours !')}</p>` : ''}
-      ${statMatchHTML}
-      <hr class="divider" style="border:none;border-top:1px dashed var(--line);">
-      <h3>${event.title}</h3>
-      <p class="narrative-text" style="margin:4px 0 10px;">${event.desc}</p>
+      <p class="rb-kicker mono"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>${race.events.length>1 ? phaseNum+' — ' : ''}${event.title}</p>
+      <p class="rb-quote">« ${event.desc} »</p>
+      <div class="rb-chips">${chips}</div>
       ${tipBox('risk-levels', "Chaque choix a un niveau de risque : les options prudentes sont plus régulières mais rapportent moins, les audacieuses peuvent rapporter gros ou se retourner contre toi. Surveille aussi l'avertissement ⚠️ de risque de chute.", tf('tipRiskLevels'))}
-      ${event.choices.map((c,i)=>{
-        const crashPct = Math.round(crashChanceFor(STATE.rider, race, c, event._weather)*100);
-        const crashTag = crashPct>=6 ? ` · ⚠️ ${crashPct}% ${tf('crashRiskWord','chute')}` : '';
-        return `<button class="btn ${c.risk}" onclick="chooseOption(${i})">${riskIcon[c.risk]} ${c.label} <span class="mono" style="font-size:0.7rem;opacity:0.8;">(${RISK_LABEL[c.risk]}${crashTag})</span></button>`;
-      }).join('')}
+      <div class="rb-choices" role="group" aria-label="${tf('yourChoice','Ton choix')}">
+        ${event.choices.map((c,i)=>{
+          const crashPct = Math.round(crashChanceFor(STATE.rider, race, c, event._weather)*100);
+          const lvl = riskLevel[c.risk] || 2;
+          return `<button class="rb-choice rb-${c.risk}" data-i="${i}" aria-pressed="false" onclick="selectRaceChoice(${i})">
+            <span class="rb-choice-top"><span class="rb-num mono">${String(i+1).padStart(2,'0')}</span><span class="rb-risk mono">${RISK_LABEL[c.risk]}</span></span>
+            <span class="rb-choice-label">${c.label}</span>
+            <span class="rb-choice-foot"><span class="rb-bars" aria-hidden="true">${[1,2,3,4].map(k=>`<span class="${k<=lvl?'on':''}"></span>`).join('')}</span>${crashPct>=6 ? `<span class="rb-crash">⚠️ ${crashPct}% ${tf('crashRiskWord','chute')}</span>` : ''}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <button id="rb-cta" class="btn rb-cta" disabled onclick="confirmRaceChoice()">${tf('pickAnOption','Choisis une option')}</button>
     </div>
   `, true);
+}
+
+/* Sélection puis validation : un toucher choisit (rien n'est joué), le bouton valide.
+   Évite qu'un toucher accidentel engage une option risquée. */
+let RACE_PICK = null;
+let RACE_RIDER_OPEN = null;
+function selectRaceChoice(i){
+  RACE_PICK = i;
+  document.querySelectorAll('.rb-choice').forEach(el=>{
+    const on = +el.dataset.i === i;
+    el.classList.toggle('is-picked', on);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const cta = document.getElementById('rb-cta');
+  if(cta){
+    cta.disabled = false;
+    cta.textContent = `${tf('confirmOption','Valider l’option')} ${String(i+1).padStart(2,'0')}`;
+  }
+}
+function confirmRaceChoice(){
+  if(RACE_PICK === null) return;
+  const i = RACE_PICK;
+  RACE_PICK = null;
+  chooseOption(i);
+}
+function toggleRaceRiderCard(){
+  RACE_RIDER_OPEN = !RACE_RIDER_OPEN;
+  renderCurrentEvent();
 }
 
 function chooseOption(i){

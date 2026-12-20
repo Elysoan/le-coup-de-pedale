@@ -94,7 +94,7 @@ function riderHeaderHTML(){
     <div class="grid2" style="margin-top:8px;">
       <div class="stat-row">
         <div class="stat-label"><span>⭐ ${tf('reputationWord','Réputation')}</span><span>${Math.round(r.reputation)}</span></div>
-        <div class="stat-track"><div class="stat-fill" style="width:${Math.min(100,Math.round(r.reputation))}%;background:${gaugeLevelColor(r.reputation)};"></div></div>
+        <div class="stat-track"><div class="stat-fill" style="width:${Math.min(100,Math.round(r.reputation))}%;background:linear-gradient(90deg,var(--yellow),var(--yellow-dark));"></div></div>
       </div>
       <div class="stat-row">
         <div class="stat-label"><span>🤝 ${tf('teamConfidenceWord','Confiance équipe')}</span><span>${Math.round(r.teamConfidence)}</span></div>

@@ -193,15 +193,20 @@ function careerHighlights(r){
   return highlights;
 }
 
+/* Écran de démarrage : 1,5 s (au lieu de 3 s imposées à chaque ouverture), et un
+   toucher le passe. afterSplash() ne doit tourner qu'une fois (minuterie + toucher). */
+let SPLASH_DONE = false;
 function showSplash(){
   setHTML(`
-    <div class="splash-screen" style="background-image:url(${SPLASH_BG_B64});">
+    <div class="splash-screen" style="background-image:url(${SPLASH_BG_B64});" onclick="afterSplash()" role="button" aria-label="${tf('splashSkip','Commencer')}">
     </div>
   `);
-  setTimeout(afterSplash, 3000);
+  setTimeout(afterSplash, 1500);
 }
 
 function afterSplash(){
+  if(SPLASH_DONE) return;
+  SPLASH_DONE = true;
   migrateOldSaveIfNeeded();
   const global = loadGlobalData();
   restoreGlobalData(global);
