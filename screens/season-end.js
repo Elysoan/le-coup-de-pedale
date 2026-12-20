@@ -196,6 +196,12 @@ function finishSeason(){
     // Sinon, le cap reste actif silencieusement — pas encore de date limite atteinte.
   }
 
+  /* Recul de fin de saison, une fois tous les bilans de la saison écoulée faits (défi
+     annexe « top 100 », cap de carrière top 20 / top 50…) sur le classement réellement
+     obtenu ; l'historique et le bilan affichent ce rang-là. */
+  const rankEnd = rider.worldRank;
+  seasonEndWorldRankDecay(rider);
+
   /* Stocker l'entrée d'historique saisonnier */
   if(!rider.seasonHistory) rider.seasonHistory = [];
   rider.seasonHistory.push({
@@ -204,24 +210,28 @@ function finishSeason(){
     wins: results.filter(x=>x.bestTier==='victoire').length,
     podiums: results.filter(x=>['victoire','podium'].includes(x.bestTier)).length,
     rep: Math.round(rider.reputation),
-    worldRank: rider.worldRank,
+    worldRank: rankEnd,
     races: results.length,
   });
 
   checkSeasonAchievements(results);
-  STATE.seasonRecapData = {seasonNum: completedSeason, results, repStart, rankStart, ratingStart, statsStart};
+  STATE.seasonRecapData = {seasonNum: completedSeason, results, repStart, rankStart, rankEnd, ratingStart, statsStart};
   renderSeasonRecap();
 }
 
 function renderSeasonRecap(){
   if(STATE) STATE._screen='seasonrecap';
   const {seasonNum, results, repStart, rankStart, ratingStart, statsStart} = STATE.seasonRecapData;
+  /* Rang obtenu à la fin de la saison (avant le recul de fin de saison) ; absent des
+     bilans sauvegardés avant l'ajout du recul. */
+  const rankEnd = (typeof STATE.seasonRecapData.rankEnd==='number') ? STATE.seasonRecapData.rankEnd : STATE.rider.worldRank;
   const r = STATE.rider;
   const team = currentTeam(r);
   const wins = results.filter(x=>x.bestTier==='victoire').length;
   const podiums = results.filter(x=>x.bestTier==='podium').length;
   const repChange = Math.round(r.reputation - repStart);
-  const rankChange = (typeof rankStart==='number') ? (rankStart - r.worldRank) : null; // positif = progression
+  const rankChange = (typeof rankStart==='number') ? (rankStart - rankEnd) : null; // positif = progression
+  const rankDecayHTML = (r.worldRank > rankEnd) ? `<p class="small" style="margin:6px 0 0;">🌍 ${tf('rankDecayNote',"Nouvelle saison : une partie des points de l'an passé expire")} — ${rankEnd}${rankEnd===1?tf('ordinalSt','er'):tf('ordinalTh','e')} → ${r.worldRank}${tf('ordinalTh','e')}.</p>` : '';
   const ratingChange = (typeof ratingStart==='number') ? (globalRiderRating(r.stats) - ratingStart) : null;
   const seasonsPlayed = r.season - 1;
   /* L'âge est déterministe (départ 19-21 ans, +1/saison) : avec un plafond de 15 saisons,
@@ -332,6 +342,7 @@ function renderSeasonRecap(){
           <div class="stat-tile"><span class="stat-tile-num" style="color:${rankChange>0?'var(--green-dark)':rankChange<0?'var(--red)':'var(--text-soft)'};">${rankChange>=0?'+':''}${rankChange}</span><span class="stat-tile-label">🌍 ${tf('worldRankProgress','places au classement')}</span></div>
           <div class="stat-tile"><span class="stat-tile-num" style="color:${ratingChange>0?'var(--green-dark)':ratingChange<0?'var(--red)':'var(--text-soft)'};">${ratingChange>=0?'+':''}${Math.round(ratingChange)}</span><span class="stat-tile-label">${tf('overallRatingProgress','note globale')}</span></div>
         </div>` : ''}
+        ${rankDecayHTML}
         <h3 style="margin-top:16px;">${tf('newStats','Nouvelles statistiques')}</h3>
         ${statBarsHTML(r.stats, statsStart)}
       </div>
