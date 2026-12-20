@@ -63,6 +63,22 @@ describe('pickWeeklySetup', () => {
     assert.equal(ctx.TEAMS.find(t => t.id === a.teamId).tier, 'Continentale');
     assert.ok(ctx.WEEKLY_OBJECTIVE_IDS.includes(a.objId));
   });
+  test('objectif toujours tiré parmi ceux adaptés au style de la semaine', () => {
+    const seen = new Set();
+    for (let w = 1; w <= 200; w++) {
+      const s = setupFor('2027-W' + w);
+      assert.ok(ctx.weeklyObjectivesFor(s.styleId).includes(s.objId), `${s.styleId} / ${s.objId}`);
+      seen.add(s.objId);
+    }
+    assert.deepEqual([...seen].sort(), [...ctx.WEEKLY_OBJECTIVE_IDS].sort());
+  });
+  test('chaque style a au moins 2 objectifs, tous connus de challengeObjCheck et nommés', () => {
+    ctx.STYLES.forEach(st => {
+      const ids = ctx.weeklyObjectivesFor(st.id);
+      assert.ok(ids.length >= 2, st.id);
+      ids.forEach(id => assert.ok(ctx.WEEKLY_OBJECTIVE_IDS.includes(id), id));
+    });
+  });
   test('varie d\'une semaine à l\'autre', () => {
     const keys = new Set();
     for (let w = 1; w <= 20; w++) {
@@ -80,6 +96,10 @@ describe('challengeObjCheck', () => {
     assert.equal(ctx.challengeObjCheck('win_grandtour', rider({palmares: [{tier: 'podium', raceId: 'tdf'}]})), false);
     assert.equal(ctx.challengeObjCheck('win_classique', rider({palmares: [{tier: 'victoire', type: 'classique', raceId: '?'}]})), true);
     assert.equal(ctx.challengeObjCheck('podium_monument', rider({palmares: [{tier: 'podium', type: 'monument'}]})), true);
+    const semi = {tier: 'victoire', type: 'semitour'};
+    assert.equal(ctx.challengeObjCheck('win_2semitours', rider({palmares: [semi]})), false);
+    assert.equal(ctx.challengeObjCheck('win_2semitours', rider({palmares: [semi, {tier: 'podium', type: 'semitour'}]})), false);
+    assert.equal(ctx.challengeObjCheck('win_2semitours', rider({palmares: [semi, semi]})), true);
   });
   test('compteurs et classements', () => {
     assert.equal(ctx.challengeObjCheck('win_3races', rider({palmares: [1, 2, 3].map(() => ({tier: 'victoire', type: 'crit'}))})), true);

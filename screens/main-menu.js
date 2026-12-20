@@ -80,6 +80,7 @@ function renderMainMenu(){
       <button class="footer-link" onclick="NAV_RETURN_TO='menu';renderTutorialScreen()">${tf('howToPlay','📖 Comment jouer ?')}</button>
       <button class="footer-link" onclick="NAV_RETURN_TO='menu';renderSettingsScreen()">${tf('accessibility','♿ Accessibilité')}</button>
       <button class="footer-link" onclick="renderBackupScreen()">💾 ${tf('backupTitle','Sauvegarde')}</button>
+      <button class="footer-link" onclick="renderChangelog()">${changelogLinkLabel()}</button>
     </div>
   `);
 }

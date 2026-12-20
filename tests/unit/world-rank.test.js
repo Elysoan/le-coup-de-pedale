@@ -68,6 +68,47 @@ describe('updateWorldRank', () => {
   });
 });
 
+describe('classement proportionnel au rang, plafonné par le prestige', () => {
+  test('une même victoire fait gagner plus de places en bas du classement qu\'en haut', () => {
+    const low = {worldRank: 400, peakWorldRank: 400, palmares: []};
+    const high = {worldRank: 40, peakWorldRank: 40, palmares: [{tier: 'victoire', prestige: 3}]};
+    ctx.updateWorldRank(low, 'victoire', 3, 100);
+    ctx.updateWorldRank(high, 'victoire', 3, 100);
+    assert.ok(400 - low.worldRank > 40 - high.worldRank);
+    assert.ok(high.worldRank < 40);
+  });
+  test('une petite course ne fait pas entrer dans le top 150', () => {
+    const rider = {worldRank: 160, peakWorldRank: 160, palmares: [{tier: 'victoire', prestige: 1}]};
+    ctx.updateWorldRank(rider, 'victoire', 1, 100);
+    assert.equal(rider.worldRank, ctx.worldRankPrestigeCap(1));
+    const already = {worldRank: 120, peakWorldRank: 120, palmares: [{tier: 'victoire', prestige: 1}]};
+    ctx.updateWorldRank(already, 'victoire', 1, 100);
+    assert.equal(already.worldRank, 120);
+  });
+  test('plafonds de prestige décroissants : seuls les plus grands résultats mènent au sommet', () => {
+    const caps = [1, 2, 3, 4, 5].map(p => ctx.worldRankPrestigeCap(p));
+    for (let i = 1; i < caps.length; i++) assert.ok(caps[i] < caps[i - 1]);
+    assert.equal(caps[4], 1);
+  });
+  test('sans victoire, même un podium de grand tour ne passe pas le plancher (15e)', () => {
+    const rider = {worldRank: 17, peakWorldRank: 17, palmares: []};
+    ctx.updateWorldRank(rider, 'podium', 5, 87);
+    assert.ok(rider.worldRank >= 15);
+  });
+  test('recul de fin de saison : le rang recule, borné par le palmarès, le pic ne bouge pas', () => {
+    const rider = {worldRank: 100, peakWorldRank: 90, palmares: []};
+    ctx.seasonEndWorldRankDecay(rider);
+    assert.ok(rider.worldRank > 100);
+    assert.equal(rider.peakWorldRank, 90);
+    const champ = {worldRank: 58, peakWorldRank: 5, palmares: [{tier: 'victoire', prestige: 5}]};
+    ctx.seasonEndWorldRankDecay(champ);
+    assert.equal(champ.worldRank, 60); // plafond d'un vainqueur de prestige 5
+    const fallen = {worldRank: 80, peakWorldRank: 5, palmares: [{tier: 'victoire', prestige: 5}]};
+    ctx.seasonEndWorldRankDecay(fallen);
+    assert.equal(fallen.worldRank, 80); // déjà au-delà du plafond : pas de recul supplémentaire
+  });
+});
+
 describe('riderFormStatus', () => {
   test('un coureur reposé sans dernier résultat est en pleine forme', () => {
     ctx.STATE = {seasonSummary: null};
