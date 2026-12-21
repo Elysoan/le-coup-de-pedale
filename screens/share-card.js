@@ -24,21 +24,24 @@ function drawShareCard(r){
   const canvas = document.getElementById('shareCanvas');
   if(!canvas) return;
   const ctx = canvas.getContext('2d');
-  const logo = new Image();
-  /* Le logo est désormais un fichier (assets/logo.png) et non plus une image intégrée :
-     s'il ne se charge pas (hors-ligne sans cache), la carte est dessinée sans lui plutôt
-     que de rester vide. */
-  const draw = (img) => {
-    const paint = () => paintShareCard(ctx, canvas, r, img);
+  /* Logo et illustration de fond sont des fichiers : si l'un ne se charge pas (hors-ligne
+     sans cache), la carte est dessinée sans lui plutôt que de rester vide. Sans
+     l'illustration, on retombe sur l'ancienne mise en page centrée. */
+  const load = src => new Promise(res => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = src;
+  });
+  Promise.all([load(LOGO_B64), load(SHARE_BG)]).then(([logo, bg]) => {
+    const paint = () => paintShareCard(ctx, canvas, r, logo, bg);
     if(document.fonts && document.fonts.ready){ document.fonts.ready.then(paint); }
     else { paint(); }
-  };
-  logo.onload = () => draw(logo);
-  logo.onerror = () => draw(null);
-  logo.src = LOGO_B64;
+  });
 }
 
-function paintShareCard(ctx, canvas, r, logo){
+function paintShareCard(ctx, canvas, r, logo, bg){
+  if(bg) return paintShareCardIllus(ctx, canvas, r, logo, bg);
   const W = canvas.width, H = canvas.height;
   const country = COUNTRIES.find(c=>c.code===r.countryCode);
   const style = STYLES.find(s=>s.id===r.styleId);
@@ -111,6 +114,87 @@ function paintShareCard(ctx, canvas, r, logo){
   ctx.stroke();
 
   ctx.fillStyle = '#FF5C8A';
+  ctx.font = "800 38px 'Nunito', sans-serif";
+  ctx.fillText('lecoupdepedale.com', W/2, H-70);
+}
+
+/* Carte illustrée : l'image (assets/illus/f-share.webp, 1200×630) occupe le haut, son
+   ciel calme à gauche accueille nom et titre ; les chiffres de carrière en dessous. */
+function paintShareCardIllus(ctx, canvas, r, logo, bg){
+  const W = canvas.width, H = canvas.height;
+  const country = COUNTRIES.find(c=>c.code===r.countryCode);
+  const style = STYLES.find(s=>s.id===r.styleId);
+  const wins = r.palmares.filter(p=>p.tier==='victoire');
+  const title = legacyTitle(r);
+  const imgH = Math.round(W * bg.height / bg.width);
+
+  const grad = ctx.createLinearGradient(0, imgH, 0, H);
+  grad.addColorStop(0, '#F5F0E8');
+  grad.addColorStop(1, '#FFEBDD');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(bg, 0, 0, W, imgH);
+
+  function fitFontSize(text, maxWidth, maxSize, minSize, weight){
+    let size = maxSize;
+    do {
+      ctx.font = `${weight} ${size}px 'Nunito', sans-serif`;
+      if(ctx.measureText(text).width <= maxWidth) break;
+      size -= 3;
+    } while(size > minSize);
+    return size;
+  }
+
+  const x = 64, textW = Math.round(W * 0.6) - x;
+  ctx.textAlign = 'left';
+  let bx = x;
+  if(logo){
+    const lw = 64, lh = lw * logo.height / logo.width;
+    ctx.drawImage(logo, x, 56, lw, lh);
+    bx = x + lw + 18;
+  }
+  ctx.fillStyle = '#E8600A';
+  ctx.font = "900 34px 'Nunito', sans-serif";
+  ctx.fillText('LE COUP DE PÉDALE', bx, 104);
+
+  ctx.fillStyle = '#1E2430';
+  fitFontSize(r.name, textW, 66, 28, 900);
+  ctx.fillText(r.name, x, 222);
+
+  const subLine = `${country?country.flag:''} ${country?country.name:''} · ${style?style.name:''}`;
+  ctx.fillStyle = '#5C5340';
+  fitFontSize(subLine, textW, 30, 18, 700);
+  ctx.fillText(subLine, x, 274);
+
+  ctx.fillStyle = '#C6500A';
+  fitFontSize(title, textW, 40, 22, 800);
+  ctx.fillText(title, x, 346);
+
+  ctx.textAlign = 'center';
+  const stats = [
+    [String(r.season-1), 'saisons'],
+    [String(wins.length), 'victoires'],
+    [String(UNLOCKED.size), 'trophées'],
+  ];
+  const statY = imgH + 190;
+  stats.forEach((s,i)=>{
+    const sx = (W/3)*i + (W/3)/2;
+    ctx.fillStyle = '#238C5A';
+    ctx.font = "900 78px 'Nunito', sans-serif";
+    ctx.fillText(s[0], sx, statY);
+    ctx.fillStyle = '#6E6450';
+    ctx.font = "700 28px 'Nunito', sans-serif";
+    ctx.fillText(s[1], sx, statY + 46);
+  });
+
+  ctx.strokeStyle = '#E4D9C3';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(80, H-140);
+  ctx.lineTo(W-80, H-140);
+  ctx.stroke();
+
+  ctx.fillStyle = '#C6500A';
   ctx.font = "800 38px 'Nunito', sans-serif";
   ctx.fillText('lecoupdepedale.com', W/2, H-70);
 }
@@ -198,7 +282,9 @@ function careerHighlights(r){
 let SPLASH_DONE = false;
 function showSplash(){
   setHTML(`
-    <div class="splash-screen" style="background-image:url(${SPLASH_BG_B64});" onclick="afterSplash()" role="button" aria-label="${tf('splashSkip','Commencer')}">
+    <div class="splash-screen" style="background-image:url(${SPLASH_BG});" onclick="afterSplash()" role="button" aria-label="${tf('splashSkip','Commencer')}">
+      <img class="splash-logo" src="${LOGO_B64}" alt="" width="160" height="180">
+      <h1 class="splash-title">Le Coup de Pédale</h1>
     </div>
   `);
   setTimeout(afterSplash, 1500);

@@ -365,6 +365,9 @@ function renderRaceResult(race, bestTier, repGain, confDelta, prize, teamPrize){
   const tierPopClass = (bestTier==='victoire' || bestTier==='podium') ? 'pop' : '';
   const theme = celebrationTheme(race, bestTier, jersey);
   const confettiRow = bestTier==='victoire' ? `<div class="confetti-row">${theme.emoji}🏆${theme.emoji}</div>` : '';
+  /* Illustration du moment : la chute prime (blessure sur chute), puis victoire
+     et podium ; rien pour les autres résultats (ni pour une blessure par surmenage). */
+  const momentKey = (injury && injury.cause==='chute') ? 'chute' : (bestTier==='victoire' ? 'victoire' : (bestTier==='podium' ? 'podium' : null));
   const cardStyle = bestTier==='victoire' ? `style="border-color:${theme.hex};background:linear-gradient(135deg, ${theme.hex}22, var(--surface) 60%);"` : '';
 
   /* Une victoire marquante (course de prestige) déclenche une brève interview
@@ -382,6 +385,7 @@ function renderRaceResult(race, bestTier, repGain, confDelta, prize, teamPrize){
     ${riderHeaderHTML()}
     ${trophyBannerHTML()}
     <div class="card result-card ${cardClass}" ${cardStyle}>
+      ${momentKey ? momentIllusHTML(momentKey) : ''}
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h2>${race.flag?race.flag+' ':''}${race.name}</h2>
         ${badgeHTML(race.type)}

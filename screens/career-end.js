@@ -42,6 +42,7 @@ function renderCareerEnd(){
     ${trophyBannerHTML()}
     ${injuryNote ? `<div class="card" style="border:1.5px solid var(--red);background:var(--red-light);"><p><strong>⛑️ ${injuryNote}</strong></p></div>` : ''}
     <div class="card center">
+      ${momentIllusHTML('fin')}
       <h2>${r.name}</h2>
       <p class="small">${COUNTRIES.find(c=>c.code===r.countryCode).flag} ${COUNTRIES.find(c=>c.code===r.countryCode).name} · ${STYLES.find(s=>s.id===r.styleId).name}</p>
       <p class="result-tier tier-victoire" style="font-size:1.6rem;">${title}</p>

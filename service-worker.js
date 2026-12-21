@@ -13,7 +13,7 @@
    vérifie que chaque <script src> local et chaque fichier de assets/ y figure.
    Changer CACHE_VERSION à chaque modification de cette liste. */
 
-const CACHE_VERSION = 'cdp-v4';
+const CACHE_VERSION = 'cdp-v5';
 const FONT_CACHE = 'cdp-fonts-v1';
 const NETWORK_TIMEOUT_MS = 4000;
 
@@ -25,7 +25,18 @@ const PRECACHE = [
   'assets/bike-corner.png',
   'assets/icon-512.png',
   'assets/logo.png',
-  'assets/splash-bg.png',
+  'assets/illus/f-share.webp',
+  'assets/illus/f-splash.webp',
+  'assets/illus/m-chute.webp',
+  'assets/illus/m-fin.webp',
+  'assets/illus/m-podium.webp',
+  'assets/illus/m-victoire.webp',
+  'assets/illus/t-clm.webp',
+  'assets/illus/t-montagne.webp',
+  'assets/illus/t-moyenne.webp',
+  'assets/illus/t-paves.webp',
+  'assets/illus/t-plat.webp',
+  'assets/illus/t-vallonne.webp',
   'data/countries.js',
   'data/stat-keys.js',
   'data/i18n.js',
