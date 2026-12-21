@@ -1,6 +1,8 @@
 'use strict';
 const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { createSandbox } = require('./helpers/sandbox');
 
 const ctx = createSandbox(['data/races.js', 'lib/stage-profiles.js'], {});
@@ -62,5 +64,19 @@ describe('profils d\u2019étape', () => {
     });
     const p = ctx.STAGE_PROFILES[0];
     assert.ok(ctx.stageProfileProgress(p, true, 10) <= 0.45);
+  });
+  test('chaque terrain et chaque moment a son illustration', () => {
+    const root = path.join(__dirname, '..', '..');
+    for (const type of Object.keys(ctx.STAGE_PROFILE_TYPES)) {
+      const url = ctx.terrainIllusURL(type);
+      assert.ok(url && fs.existsSync(path.join(root, url)), type);
+    }
+    assert.equal(ctx.terrainIllusURL('inconnu'), null);
+    for (const key of ctx.MOMENT_ILLUS) {
+      const html = ctx.momentIllusHTML(key);
+      const src = html.match(/src="([^"]+)"/)[1];
+      assert.ok(fs.existsSync(path.join(root, src)), key);
+    }
+    assert.equal(ctx.momentIllusHTML('inconnu'), '');
   });
 });

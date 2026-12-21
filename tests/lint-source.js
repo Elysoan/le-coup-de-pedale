@@ -104,7 +104,10 @@ const withoutComments = allScripts
     const listMatch = sw.match(/const PRECACHE = \[([\s\S]*?)\];/);
     const listed = new Set(listMatch ? [...listMatch[1].matchAll(/'([^']+)'/g)].map(m => m[1]) : []);
     const assetsDir = path.join(__dirname, '..', 'assets');
-    const assetFiles = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir).map(f => 'assets/' + f) : [];
+    /* Récursif : les illustrations sont rangées dans assets/illus/. */
+    const listAssets = (dir, rel) => fs.readdirSync(dir, {withFileTypes:true}).flatMap(d =>
+      d.isDirectory() ? listAssets(path.join(dir, d.name), rel + d.name + '/') : [rel + d.name]);
+    const assetFiles = fs.existsSync(assetsDir) ? listAssets(assetsDir, 'assets/') : [];
     const expected = localSrcFiles.concat(assetFiles, ['index.html', 'manifest.webmanifest']);
     const missing = expected.filter(f => !listed.has(f));
     const extra = [...listed].filter(f => f !== './' && !expected.includes(f));

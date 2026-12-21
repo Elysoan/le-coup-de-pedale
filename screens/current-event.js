@@ -50,6 +50,7 @@ function renderCurrentEvent(){
   const bonusOrdinal = race.events.slice(0, STATE.runEventIdx).filter(e=>e._isBonus).length;
   const progress = stageProfileProgress(profile, !!event._isBonus, bonusOrdinal);
   const pLabel = stageProfileLabel(profile, SETTINGS.lang);
+  const _illus = terrainIllusURL(profile.type);
   const profileSVG = stageProfileSVG(profile, progress, {label: `${tf('stageProfileWord','Profil')} : ${pLabel.type} — ${pLabel.name}`});
 
   const r = STATE.rider;
@@ -85,7 +86,7 @@ function renderCurrentEvent(){
   ].join('');
 
   setHTML(`
-    <section class="rb-live" aria-label="${tf('raceLiveLabel','Course en direct')}">
+    <section class="rb-live${_illus?' has-illus':''}"${_illus?` style="--rb-img:url(${_illus})"`:''} aria-label="${tf('raceLiveLabel','Course en direct')}">
       <div class="rb-rider">
         <span aria-hidden="true">${country?country.flag:''}</span>
         <span class="rb-rider-name">${r.name}</span>

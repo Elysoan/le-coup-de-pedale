@@ -9,6 +9,11 @@
 
 function changelogEntries(){
   return [
+    {version:'2026-12d', date:'2026-12-21', title: tf('cl4Title','Le jeu en images'), items:[
+      {icon:'🖼️', text: tf('cl4Terrain',"<strong>Illustrations de terrain</strong> : chaque étape s'affiche sur son décor, du plat aux pavés en passant par la haute montagne.")},
+      {icon:'🏆', text: tf('cl4Moments',"<strong>Grands moments</strong> : victoire, podium, chute et fin de carrière ont désormais leur illustration.")},
+      {icon:'📤', text: tf('cl4Share',"<strong>Nouveau logo</strong> : le pédalier devient un soleil levant sur les cols. Accueil et carte de partage redessinés dans le même esprit d'affiche rétro, sans le filigrane en fond d'écran.")},
+    ]},
     {version:'2026-12c', date:'2026-12-20', title: tf('cl3Title','Nouvel écran de course'), items:[
       {icon:'📡', text: tf('cl3Live',"<strong>Course en direct</strong> : un écran de course repensé, façon road-book, avec le récit au micro et des choix numérotés. Un toucher choisit, le bouton valide.")},
       {icon:'⛰️', text: tf('cl3Profiles',"<strong>Profils d'étape</strong> : 19 profils dans 6 familles (plat, vallonné, moyenne et haute montagne, contre-la-montre, pavés et chemins) montrent où tu en es dans l'étape.")},
