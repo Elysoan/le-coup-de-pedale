@@ -13,7 +13,7 @@
    vérifie que chaque <script src> local et chaque fichier de assets/ y figure.
    Changer CACHE_VERSION à chaque modification de cette liste. */
 
-const CACHE_VERSION = 'cdp-v6';
+const CACHE_VERSION = 'cdp-v7';
 const FONT_CACHE = 'cdp-fonts-v1';
 const NETWORK_TIMEOUT_MS = 4000;
 
