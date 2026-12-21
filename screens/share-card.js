@@ -283,7 +283,7 @@ let SPLASH_DONE = false;
 function showSplash(){
   setHTML(`
     <div class="splash-screen" style="background-image:url(${SPLASH_BG});" onclick="afterSplash()" role="button" aria-label="${tf('splashSkip','Commencer')}">
-      <img class="splash-logo" src="${LOGO_B64}" alt="" width="160" height="180">
+      <img class="splash-logo" src="${LOGO_B64}" alt="" width="320" height="320">
       <h1 class="splash-title">Le Coup de Pédale</h1>
     </div>
   `);
